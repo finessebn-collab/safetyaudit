@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Offshore Safety Audit Brunei</title>
+<meta name="claude:search" content="A 3D first-person offshore safety audit training game set on a fictional oil and gas platform in Brunei Darussalam. Inspect three decks, log hazards, choose corrective actions and run Step 7 checks with workers, using keyboard and mouse or touch.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--y:#f5c400;--k:#14181c;--p:#1b242cf0;--t:#e8eef2;--m:#9fb0bc;--g:#38c172;--r:#e5533d}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1419;color:var(--t);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,select,textarea,input{font:inherit;color:inherit}
+button{background:#2b3843;border:1px solid #4a5b69;border-radius:7px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--y)}
+button.pri{background:var(--y);color:#111;border-color:var(--y);font-weight:700}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud button{pointer-events:auto}
+#stats{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));background:#10181ecc;border-left:4px solid var(--y);border-radius:6px;padding:7px 11px;max-width:calc(100% - 110px);font-size:13px}
+#stats b{color:var(--y)}
+#levels{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+#levels button{padding:4px 9px;font-size:12px}
+#levels button.on{background:var(--y);color:#111;font-weight:700}
+#phoneBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:74px;height:74px;border-radius:14px;border:4px solid var(--y);background:repeating-linear-gradient(45deg,#111 0 8px,#2a2a2a 8px 16px);font-weight:800;font-size:11px;color:var(--y);z-index:30;box-shadow:0 3px 12px #000a}
+#phoneBtn span{display:block;background:#111;border-radius:4px;margin:0 3px}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%;opacity:.8}
+#cross.hot{border-color:var(--y);transform:scale(2)}
+#prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);background:#10181ee0;border:1px solid var(--y);border-radius:8px;padding:6px 12px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;background:#0009;padding:4px 10px;border-radius:6px;text-align:center;width:max-content;max-width:94%}
+#disc{position:absolute;left:0;right:0;bottom:calc(3px + env(safe-area-inset-bottom));text-align:center;font-size:10px;color:#cfd8de;text-shadow:0 1px 2px #000;padding:0 6px}
+#endBtn,#pauseBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));font-size:12px;min-width:74px}
+#endBtn{top:calc(90px + env(safe-area-inset-top));padding:5px 8px;min-height:36px}
+#pauseBtn{top:calc(132px + env(safe-area-inset-top));min-height:44px;background:#10181ee0}
+#toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:60;background:#0f171dee;border:1px solid var(--y);border-radius:8px;padding:9px 15px;text-align:center;max-width:92%;width:max-content;pointer-events:none;transition:opacity .3s;opacity:0}
+#touch{position:fixed;inset:0;z-index:4;pointer-events:none}
+#joyZone{position:absolute;left:0;bottom:0;width:45%;height:56%;pointer-events:auto;touch-action:none}
+#joy{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#10181e66;border:2px solid #fff9;pointer-events:none}
+#knob{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#f5c400dd}
+#tBtns{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+#tBtns button{pointer-events:auto;border-radius:50%;background:#10181ee0;font-weight:800;-webkit-tap-highlight-color:transparent;touch-action:none}
+#tUse{width:88px;height:88px;border:4px solid #8a9aa6;font-size:13px}
+#tUse.hot{border-color:var(--y);background:var(--y);color:#111}
+#tTorch{width:64px;height:64px;font-size:10px;border:2px solid #fff8}
+#tTorch.on{background:var(--y)!important;color:#111}
+.overlay{position:fixed;inset:0;background:#05090cb8;z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}
+.card{touch-action:pan-y;background:var(--p);border:1px solid #3d4d5a;border-top:5px solid var(--y);border-radius:12px;width:min(640px,100%);max-height:100%;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.card h1{font-size:22px;color:var(--y)}.card h2{font-size:18px}.card h3{font-size:14px;color:var(--y);margin:14px 0 5px}
+.sub{color:var(--m);font-size:12px}
+.opt{display:block;border:1px solid #435461;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+textarea,select,input[type=text]{background:#0e151b;border:1px solid #435461;border-radius:7px;padding:7px;width:100%;user-select:text;-webkit-user-select:text}
+#phone{z-index:25}
+.device{width:min(380px,100%);height:min(640px,100%);background:#111;border:10px solid #222;outline:4px solid var(--y);border-radius:30px;display:flex;flex-direction:column;overflow:hidden}
+.bar{background:repeating-linear-gradient(45deg,var(--y) 0 10px,#111 10px 20px);height:10px;flex:none}
+.head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-weight:800;color:var(--y)}
+.tabs{display:flex}.tabs button{flex:1;border-radius:0;font-size:12px}.tabs button.on{background:var(--y);color:#111;font-weight:700}
+#pBody{flex:1;overflow:auto;padding:10px;touch-action:pan-y}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.steps span{border:1px solid #4a5b69;border-radius:12px;padding:2px 8px;font-size:11px}.steps span.go{border-color:var(--g);color:var(--g)}
+.slogan{color:var(--y);font-weight:800;margin:6px 0}
+.ex{color:var(--m);font-size:11px;margin-bottom:3px}
+.set input[type=range]{width:170px;height:34px;accent-color:var(--y);touch-action:pan-x}
+@media(pointer:coarse){.opt{padding:12px 10px}.opt input{width:20px;height:20px;vertical-align:middle}.row button,.tabs button,.head button,#levels button,#pBody>button{min-height:44px}.set select{min-height:40px}}
+@media(max-height:480px){#phoneBtn{width:60px;height:60px;font-size:9.5px;padding:0}#endBtn{top:calc(70px + env(safe-area-inset-top))}#pauseBtn{top:calc(112px + env(safe-area-inset-top))}#tUse{width:76px;height:76px;font-size:11px}#tTorch{width:52px;height:52px;font-size:9px}#joy{bottom:calc(20px + env(safe-area-inset-bottom))}#tBtns{bottom:calc(20px + env(safe-area-inset-bottom));flex-direction:row-reverse;align-items:flex-end}#stats{font-size:11px}#hint{display:none}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+.gal figure{background:#0007;border-radius:6px;overflow:hidden}.gal img{width:100%;display:block}.gal figcaption{font-size:11px;padding:3px 6px;color:var(--m)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0}.set select{width:150px}
+.note{border-left:3px solid var(--y);background:#0006;padding:6px 8px;margin-top:7px;white-space:pre-wrap;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #384753;padding:5px 3px;text-align:left}
+.big{font-size:30px;font-weight:800;color:var(--y)}
+.good{color:var(--g)}.bad{color:var(--r)}
+@media(max-width:600px){#stats{font-size:11.5px;padding:5px 8px}#phoneBtn{width:64px;height:64px;padding:0}#endBtn{top:calc(80px + env(safe-area-inset-top))}#pauseBtn{top:calc(122px + env(safe-area-inset-top))}#levels button{font-size:11px;padding:4px 7px}#hint{display:none}#disc{font-size:9px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" class="hide">
+  <div id="stats"><div id="statText"></div><div id="levels"></div></div>
+  <button id="phoneBtn" aria-label="Open EX-rated phone"><span>EX</span><span>PHONE</span></button>
+  <button id="endBtn">End audit</button>
+  <button id="pauseBtn" aria-label="Pause and settings">&#9208; Pause</button>
+  <div id="cross"></div>
+  <div id="prompt" class="hide"></div>
+  <div id="hint"></div>
+  <div id="disc">Training simulation. Not affiliated with SHENA. Cross-check scenarios and regulatory mappings against current official SHENA and operator procedures.</div>
+</div>
+<div id="touch" class="hide">
+  <div id="joyZone"></div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="tBtns"><button id="tTorch">HEAD<br>LAMP</button><button id="tUse">INTERACT</button></div>
+</div>
+<div id="modal" class="overlay hide"><div class="card" id="mCard"></div></div>
+<div id="phone" class="overlay hide"><div class="device">
+  <div class="bar"></div>
+  <div class="head"><span>EX-RATED PHONE · Zone 1</span><button id="pClose">Close</button></div>
+  <div class="tabs"><button data-tab="cam">Camera</button><button data-tab="notes">Notes</button><button data-tab="set">Settings</button></div>
+  <div id="pBody"></div>
+  <div class="bar"></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function fatal(msg){ $('modal').classList.remove('hide'); $('mCard').innerHTML = '<h2>Cannot start the 3D view</h2><p>'+msg+'</p>'; }
+if (!window.THREE) { fatal('Three.js did not load from cdnjs.cloudflare.com. Check your connection and reload.'); throw new Error('no THREE'); }
+
+/* ============================================================
+   SEEDED RANDOM
+   ============================================================ */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr, r){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ============================================================
+   SHENA HAZARD POOL  (20 items)
+   ------------------------------------------------------------
+   HOW TO ADD OR EDIT AN ITEM
+     id      unique key; also the name of its 3D builder in BUILDERS
+     level   0 = Boat Landing, 1 = Cellar Deck, 2 = Main Deck
+     title   neutral item name (shown whether or not it is a hazard)
+     cat     indicative legal / topic mapping (verify before real use)
+     slots   spawn positions [x, z]; one is picked per audit seed
+     bad     what the auditor observes when the hazard is ACTIVE
+     good    what the auditor observes when the item is compliant
+     actions [CORRECT action, wrong, wrong]  (order is shuffled in game;
+             "No action - compliant" is added automatically)
+   Then add BUILDERS[id] = (g, bad, s) => {...} further down. g is a
+   THREE.Group already placed at the slot, floor at y = 0.
+   Every item spawns in every audit: active ones show the hazard, the
+   rest show the compliant condition (these catch false positives).
+   ============================================================ */
+const LEVELS = [
+  {name:'Boat Landing', y:0, x0:-16, x1:16, z0:5,  z1:19, pick:[4,5]},
+  {name:'Cellar Deck',  y:6, x0:-18, x1:18, z0:-12, z1:12, pick:[4,5]},
+  {name:'Main Deck',    y:12,x0:-18, x1:18, z0:-12, z1:12, pick:[5,6]}
+];
+const WSHO='WSH Order 2009 - general duties', GP='WSH (General Provisions) Regulations 2014', RM='WSH (Risk Management) Regulations 2014';
+const HAZARDS = [
+ {id:'lifering',level:0,title:'Life ring station',cat:WSHO+' · Emergency equipment',slots:[[-13,18.2],[3,18.2]],
+  bad:'The stanchion bracket is empty. Only a loose lanyard remains.',good:'Life ring seated in its bracket with line and light attached.',
+  actions:['Replace the life ring with line and light now; add to weekly LSA inspection','Put up a sign saying the ring is missing','Ask crew to share the ring from the cellar deck']},
+ {id:'net',level:0,title:'Rescue / scramble net',cat:WSHO+' · Emergency equipment',slots:[[-9,18.3],[7.5,18.3]],
+  bad:'Several strands are frayed and parted; the net hangs unevenly.',good:'Net intact, evenly lashed, inspection tag in date.',
+  actions:['Tag out, replace with a certified net and record the inspection','Knot the broken strands together','Trim the loose ends so it looks tidy']},
+ {id:'handrail',level:0,title:'Perimeter handrail section',cat:GP+' · Fall prevention',slots:[[-16,10],[-16,14]],
+  bad:'Heavy corrosion; the mid-rail is broken and the top rail sags.',good:'Rails continuous, coating sound, toe-board fitted.',
+  actions:['Barricade the edge, raise a work order and renew the corroded section','Paint over the rust today','Tie the rail up with rope and carry on']},
+ {id:'crane',level:0,title:'Crane landing / swing zone',cat:RM+' · Lifting operations',slots:[[-7,11],[1,11]],
+  bad:'A load hangs over the open walkway. No barriers, no banksman control of access.',good:'Swing zone barriered off with chains and warning signs.',
+  actions:['Stop the lift, barricade the swing zone and assign a banksman before resuming','Tell people to look up when walking past','Speed up the lift to reduce exposure time']},
+ {id:'oil',level:0,title:'Deck surface at landing',cat:GP+' · Slips, trips and spills',slots:[[-3,15],[9,15]],
+  bad:'A glossy oily sheen covers the walking surface.',good:'Surface dry; drip tray and absorbent pads in place.',
+  actions:['Cordon off, contain and clean with absorbents, then trace and fix the source','Hose the oil overboard','Lay cardboard over the patch']},
+ {id:'swingrope',level:0,title:'Personnel transfer swing rope',cat:RM+' · Marine transfer',slots:[[-5.5,18.4],[10.5,18.4]],
+  bad:'Rope sheath is chafed through with broken yarns at hand height.',good:'Rope in good condition with knots whole and date tag current.',
+  actions:['Suspend swing-rope transfers until a certified rope is fitted','Wrap the damage with tape','Allow transfers for light personnel only']},
+
+ {id:'grating',level:1,title:'Grating access panel',cat:GP+' · Floor openings',slots:[[-3,3],[9,-3]],
+  bad:'A grating panel is removed and the opening is unguarded above the sea.',good:'Panel seated and clipped on all sides.',
+  actions:['Hard-barricade the opening at once and refit and secure the panel','Place one cone beside the opening','Warn the next shift at handover']},
+ {id:'dropped',level:1,title:'Overhead work platform',cat:RM+' · Dropped objects',slots:[[-9,2],[4,-2]],
+  bad:'Loose spanners and a shackle sit at the edge of an overhead tray with no toe-board.',good:'Tools tethered in an enclosed tray with toe-board and netting.',
+  actions:['Clear and secure the items, fit toe-boards or netting and apply a DROPS check','Push the items further back by hand and leave them','Require everyone below to wear helmets']},
+ {id:'light',level:1,title:'Walkway floodlight',cat:GP+' · Lighting',slots:[[-15,-10],[15,-10]],
+  bad:'The fixture is dead and the walkway beneath is dark.',good:'Fixture lit and the walkway evenly illuminated.',
+  actions:['Provide temporary Ex-rated lighting and have a competent electrician repair the fixture','Use phone torches when passing','Fit a domestic lamp on an extension lead']},
+ {id:'escape',level:1,title:'Escape route',cat:WSHO+' · Emergency egress',slots:[[-16,9],[16,0]],
+  bad:'Drums and a pallet are stacked across the marked escape route.',good:'Route clear; arrows and exit sign visible.',
+  actions:['Remove the obstructions now and keep the route marked and clear','Add a second arrow pointing around the drums','Leave until the next scheduled housekeeping']},
+ {id:'flange',level:1,title:'Process pipe flange',cat:WSHO+' · Loss of containment',slots:[[-2,-9],[10,9]],
+  bad:'The flange is weeping; drips have formed a slick beneath it.',good:'Flange dry, studs complete, no staining.',
+  actions:['Report to control room, barricade, isolate and repair under permit','Tighten the bolts while the line is live','Put a bucket under it and monitor weekly']},
+ {id:'jbox',level:1,title:'Electrical junction box',cat:GP+' · Electrical / Ex integrity',slots:[[3,10.8],[-9,10.8]],
+  bad:'The Ex enclosure cover hangs open with conductors exposed.',good:'Cover closed with all bolts, glands sealed.',
+  actions:['Isolate the circuit and have a competent person restore the Ex enclosure','Push the cover shut by hand and move on','Cover it with plastic sheet']},
+
+ {id:'loto',level:2,title:'Pump under maintenance',cat:WSHO+' · Energy isolation (LOTO)',slots:[[-10,-7],[0,-4]],
+  bad:'Coupling guard is off for work but the isolator has no lock and no tag.',good:'Isolator locked, tagged and signed against the permit.',
+  actions:['Stop work; isolate, lock, tag and prove zero energy before restarting','Ask the operator not to press start','Hang a tag only, without a lock']},
+ {id:'hotwork',level:2,title:'Hot work station',cat:RM+' · Hot work',slots:[[-2,4],[7,8]],
+  bad:'Sparks are spraying with no screen, fire blanket or extinguisher near.',good:'Fire-resistant screens, blanket and extinguisher in position.',
+  actions:['Stop hot work; install screening, fire watch and extinguisher and revalidate the permit','Continue but work faster','Wet the deck once and carry on']},
+ {id:'hose',level:2,title:'Transfer hose connection',cat:RM+' · Static ignition control',slots:[[-13,1],[3,1]],
+  bad:'Hose is coupled for transfer with no bonding cable fitted.',good:'Bonding cable clamped across the coupling.',
+  actions:['Stop transfer, fit and test bonding and earthing before restart','Reduce the flow rate and continue','Spray the hose with water']},
+ {id:'gastest',level:2,title:'Work permit and gas test board',cat:RM+' · Permit to work',slots:[[-6,9],[12,3]],
+  bad:'Last gas test signed yesterday; the card says it was valid for 4 hours only.',good:'Gas test signed within the last hour and within validity.',
+  actions:['Suspend work until an authorised gas tester retests and revalidates the permit','Initial the card and carry on','Rely on the fixed gas detectors']},
+ {id:'housekeeping',level:2,title:'Walkway housekeeping',cat:GP+' · Slips, trips and falls',slots:[[-2,0],[6,-2]],
+  bad:'Loose hose and offcuts lie across the walkway.',good:'Hose reeled and materials racked clear of the walkway.',
+  actions:['Clear the walkway now and reinstate hose reels and laydown discipline','Step over carefully','Spray the trip hazard yellow']},
+ {id:'ppe',level:2,title:'Grinding bench',cat:GP+' · Personal protective equipment',slots:[[-14,-2],[14,8]],
+  bad:'Grinding is under way; the face shield and ear defenders hang unused on the stand.',good:'Grinder off and isolated; shield and defenders stowed ready for use.',
+  actions:['Stop the task, issue and wear the required PPE, and re-brief the job hazard analysis','Allow it because the task is short','Wear safety glasses only']},
+ {id:'cylinders',level:2,title:'Gas cylinder rack',cat:GP+' · Compressed gas storage',slots:[[-16,8],[11,-3]],
+  bad:'Cylinders stand unchained and one lies on the deck without a cap.',good:'Cylinders upright, chained, capped and segregated.',
+  actions:['Secure upright with chains, fit caps and segregate oxygen from fuel gas','Lay all cylinders flat','Lean them against each other']},
+ {id:'shower',level:2,title:'Safety shower and eyewash',cat:GP+' · First aid and emergency wash',slots:[[-16,-1],[5,10.5]],
+  bad:'Crates are stacked in front of the shower and eyewash.',good:'Access clear; test tag current.',
+  actions:['Remove the crates, keep the access zone marked clear and function-test the unit','Put an eyewash bottle on top of the crates','Move the sign where it can be seen']}
+];
+const NOACTION = 'No action required - condition is compliant';
+
+/* ============================================================
+   WORKERS / ASSIST & ASSURE STEP 7 SAFE WORK PROCESS
+   checks: one [compliant answer, gap answer] pair for each of Steps 1-6
+   start:  Step 7 question (scored)        [question, correct, wrong, wrong]
+   aar:    After Action Review (NOT scored) [question, best, weak, weak]
+   ============================================================ */
+const CHECKS = ['Plan','Communicate','Check Equipment','Prepare Area','Control Energy','Final Check'];
+const CHECK_EX = [
+ 'Work instruction and hazard assessment; understanding and competency verified',
+ 'Transition to work, personal and process safety, radios, hand signals, signage, TBT',
+ 'Certified / tested / rated, fit for purpose, calibrated, undamaged, backup ready',
+ 'Flat and level, housekeeping, red and no-go zones, SIMOPS above, below and beside',
+ 'Life Saving Rules, lock out / tag out / test, stored energy drained and verified, line of fire, escape routes',
+ '100% ready, contingencies and emergency response in place, line walked with the P&ID'];
+const STEP_STRIP = '<div class="steps">'+CHECKS.map((c,i)=>'<span>'+(i+1)+'. '+c+'</span>').join('')+'<span>Go / No-Go</span><span class="go">7. Start Work</span><span>After Action Review</span></div>';
+const SLOGAN = '<p class="slogan">Starting Work is Not Step #1.</p>';
+const WORKERS = [
+ {level:0,pos:[5,9],name:'Hafiz',role:'Marine transfer coordinator',prop:'clipboard',task:'Personnel boat transfer',checks:[
+  ['We reviewed the transfer work instruction and hazard assessment, and each person explained their part back.','We\'ll do it like last time. Nobody has opened the work instruction or hazard assessment today.'],
+  ['TBT held with deck and vessel crew. Radio channel, hand signals and the stop signal are agreed.','I\'m not sure which radio channel the boat is on, and we haven\'t agreed a stop signal.'],
+  ['Swing rope and work vests are inspected and in date, with spare vests ready.','The swing rope tag has expired, but it looks fine and we have no spare.'],
+  ['Landing is clear, the transfer area is a marked red zone, and the crane lift above is on hold.','I only looked at this deck. There may be a lift going on above us.'],
+  ['Crane is parked and secured. Everyone waits out of the vessel\'s line of fire and the escape route is open.','People are queuing right where the boat could surge in. We haven\'t picked an escape route.'],
+  ['All ready. Sea state is within limits and man-overboard cover and the standby boat are confirmed.','Good enough. We\'ll sort out rescue cover if something happens.']],
+  start:['Work has started and you see a passenger step onto the landing without a work vest. What do you do?','Intervene respectfully, stop the transfer for that person and have the vest fitted','Let it go, the transfer only takes a moment','Mention it in next week\'s meeting'],
+  aar:['The transfers are complete. What makes a useful After Action Review?','Ask what went well, what did not and what to change next time, then record and share it','Sign the permit off and leave','Only discuss it if someone was hurt']},
+ {level:0,pos:[-11,13],name:'Siti',role:'Deck crew',prop:'wrench',task:'Replace a fender shackle',checks:[
+  ['My job is in the work instruction and hazard assessment, and my supervisor confirmed I\'m competent for it.','I haven\'t seen the hazard assessment. My mate has done this job, so I\'ll copy him.'],
+  ['The talk matched this job. My watcher and I agreed radio checks and hand signals.','The talk was about painting. We changed jobs afterwards and didn\'t brief again.'],
+  ['New shackle is rated and certified, tools are tethered and I have a spare pin.','This shackle came from a box of loose ones. No rating mark that I can see.'],
+  ['Work area is tidy and barriered. I checked above, below and beside: no boat due until we finish.','A boat is due some time. I haven\'t checked what\'s planned around us.'],
+  ['The chain load is secured so it can\'t move, I\'m out of the line of fire and my way back is clear.','The chain is still under tension. I\'ll knock the pin out and jump back.'],
+  ['Checked again: harness and vest on, watcher in place, rescue plan confirmed.','My watcher has gone for coffee, but it\'s only five minutes over the side.']],
+  start:['You are working over open water with a hand tool. Which practice is right?','Follow DROPS: tether the tool and keep the area below clear','Hold the tool firmly and be careful','Work only when nobody is watching the area below'],
+  aar:['The shackle is replaced. You noticed the chain was badly worn. What goes into the After Action Review?','Record the wear, raise it for repair and update the plan for next time','Nothing, the shackle was the only task','Tell a colleague informally and move on']},
+ {level:1,pos:[-4,0],name:'Ahmad',role:'Mechanical technician',prop:'wrench',task:'Break a flange on a process line',checks:[
+  ['Work instruction and hazard assessment reviewed. I\'ve done the competency sign-off for flange work.','No work instruction for this flange. It\'s the same as any other, I think.'],
+  ['TBT covered line contents, pinch points, radios and warning signs, and the control room knows we\'re starting.','Toolbox talk? We just signed the sheet. The control room hasn\'t been told.'],
+  ['Torque tool is certified and calibrated, spill kit and spare gasket are here.','The torque wrench calibration ran out last month. I\'ll use it anyway.'],
+  ['Level footing, housekeeping done, red zone barriered, and no work planned above or below us.','Offcuts all over the grating, and I\'ve no idea who is working underneath.'],
+  ['Locked, tagged and tested. Line drained and vented, and the pressure gauge reads zero.','Operator said it\'s isolated. We\'ll crack the flange and see if there\'s pressure.'],
+  ['We walked the line with the P&ID. Isolations match and the emergency plan is agreed.','No need to walk the line. The drawing looked right from the workshop.']],
+  start:['Halfway through, liquid starts weeping from a joint that should be dry. What do you do?','Pause the job, make safe, report it and reassess before continuing','Carry on quickly before it gets worse','Wipe it up and keep going'],
+  aar:['The flange job is closed out. What should the After Action Review cover?','Learnings, what surprised the team and changes to the work instruction or plan','Only the hours worked','Who to blame for any delay']},
+ {level:1,pos:[12,-6],name:'Dayang',role:'Area operator',prop:'clipboard',task:'Drain down a vessel',checks:[
+  ['The draining procedure and hazard assessment are reviewed and the new operator showed he understands them.','The new operator says he\'ll pick it up as we go. We haven\'t checked his competency.'],
+  ['Morning TBT covered today\'s permits. Radios are tested and warning signs are posted.','My radio is flat and nobody told the welders we\'re draining.'],
+  ['Portable gas monitor is bump-tested and calibrated, and the drain hose is inspected with a spare ready.','The gas monitor battery is flat, and the drain hose has a split near the end.'],
+  ['SIMOPS checked: hot work above is suspended and the area around the drain is barriered.','I didn\'t check what\'s happening on the main deck above us.'],
+  ['Isolation register matches the tags in the field, pressure is verified on the gauge and escape routes are open.','Two tags out there aren\'t in the register, and crates are across one escape route.'],
+  ['Walked the line against the P&ID, drain path confirmed, emergency response agreed.','I opened the P&ID once. I haven\'t walked the line.']],
+  start:['A contractor nearby starts grinding while you are draining. What do you do?','Stop the unsafe act, pause draining and sort out SIMOPS before restarting','Keep draining since it is not your job','Finish faster so the overlap is short'],
+  aar:['Draining is complete. Which belongs in the After Action Review?','The SIMOPS clash or near misses, and what to change in the next plan','Nothing, the vessel is empty','Only the drained volume']},
+ {level:2,pos:[-4,-2],name:'Rahman',role:'Welder',prop:'screen',task:'Hot work on a pipe support',checks:[
+  ['Work instruction and hazard assessment are reviewed, and my welder certification is current.','I have a permit for another module. Same kind of weld, so it should be fine.'],
+  ['We briefed the fire watch, escape route, radio channel and hot work signs.','Nobody has said who the fire watch is, and there are no signs up.'],
+  ['Welding set is inspected, gas monitor calibrated, extinguisher checked and a second one ready.','The welding lead has damaged insulation. I taped it.'],
+  ['Screens and fire blankets are fitted and combustibles removed. Checked above, below and beside.','I didn\'t look under the deck. Sparks could drop through the grating.'],
+  ['Nearby lines are isolated, locked and verified. No venting or sampling while I weld.','Not sure what\'s inside that pipe next to me. I never saw it isolated.'],
+  ['Gas test is current, fire watch in position and everyone knows the emergency response.','The gas test was this morning some time. I\'ll start and check later.']],
+  start:['The platform alarm sounds while you are welding. What do you do?','Stop work, make safe, go to muster and wait for revalidation before restarting','Finish the weld first','Wait to see whether others move'],
+  aar:['The weld is finished and the fire watch period is over. What does the After Action Review add?','It captures what to improve, such as screening or coordination, for the next job','It replaces the final fire watch','It is only paperwork for the supervisor']},
+ {level:2,pos:[9,2],name:'Lina',role:'Rigger',prop:'clipboard',task:'Crane lift to the laydown area',checks:[
+  ['Lift plan and hazard assessment are approved, and the lift team are all certified for their roles.','No lift plan, it\'s only a small lift. One of the lads is still in training, unsupervised.'],
+  ['One banksman, agreed hand signals and radio channel, barriers and signs briefed at the TBT.','Two of us are giving signals as needed, on different radio channels.'],
+  ['Slings and shackles are certified with the current colour code, tag lines rigged, spares on hand.','The sling tag is unreadable, but it looks strong.'],
+  ['Laydown area is flat and clear, the drop zone is a red zone, and no work is under the load path.','There\'s loose pipe in the landing spot and people working under the load path.'],
+  ['Live equipment under the path is made safe, nobody is in the line of fire and escape routes are clear.','We haven\'t checked for live lines under the path. I\'ll stand between the load and the handrail.'],
+  ['Final walk-through done. Weather within limits, no helicopter operations and contingency agreed.','Is a helicopter due? Nobody said. Let\'s lift and see.']],
+  start:['The load starts to swing near the landing spot. What is the right action?','Keep hands off, use the tag lines and signal stop until it settles','Grab the load and steady it by hand','Lower it quickly before it swings more'],
+  aar:['The lift is complete. Who should take part in the After Action Review?','The whole lift team, sharing learnings and changes for the next lift','Only the crane operator','Nobody, unless something was dropped']}
+];
+
+/* ============================================================
+   RENDERER, SCENE
+   ============================================================ */
+const canvas = $('gl');
+const isTouch = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints>0 && matchMedia('(hover:none)').matches);
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true, powerPreference:'high-performance'}); }
+catch(e){ fatal('WebGL is not available in this browser.'); throw e; }
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 700);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+const SUN_DIR = new THREE.Vector3(0.35, 0.78, 0.52).normalize();
+const hemi = new THREE.HemisphereLight(0xc4e0ff, 0x41585c, 0.68); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.7);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left:-22,right:22,top:22,bottom:-22,near:1,far:100});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+/* fixed light pool, re-positioned per level so shaders are not recompiled */
+const spots = [0,1,2].map(()=>{ const l=new THREE.SpotLight(0xffffff,1,18,0.75,0.6,1.4); scene.add(l,l.target); return l; });
+const points = [0,1,2,3,4,5].map(()=>{ const l=new THREE.PointLight(0xffffff,0,8,1.6); scene.add(l); return l; });
+const torch = new THREE.SpotLight(0xfff6e0, 0, 22, 0.45, 0.5, 1.2);
+torch.position.set(0.15,-0.1,0); torch.target.position.set(0,0,-4); camera.add(torch, torch.target);
+
+/* ============================================================
+   PROCEDURAL PBR TEXTURES
+   ============================================================ */
+let texList = [], mats = {};
+function cv(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h||w; return [c, c.getContext('2d')]; }
+function tex(c, srgb){
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); if(srgb) t.encoding=THREE.sRGBEncoding;
+  texList.push(t); return t;
+}
+const gray = v => 'rgb('+v+','+v+','+v+')';
+function pbrSet(base, rough, paint){
+  const s=256, [c,x]=cv(s), [rc,rx]=cv(s), [bc,bx]=cv(s), r=mulberry32(base.length*977+rough);
+  x.fillStyle=base; x.fillRect(0,0,s,s); rx.fillStyle=gray(rough); rx.fillRect(0,0,s,s); bx.fillStyle=gray(128); bx.fillRect(0,0,s,s);
+  for(let i=0;i<2600;i++){ const px=r()*s, py=r()*s, a=r()*0.12;
+    x.fillStyle=r()<0.5?'rgba(0,0,0,'+a+')':'rgba(255,255,255,'+a*0.7+')'; x.fillRect(px,py,2,2);
+    bx.fillStyle=gray(100+r()*56|0); bx.fillRect(px,py,2,2); }
+  paint(x,rx,bx,r,s);
+  return {map:tex(c,true), roughnessMap:tex(rc), bumpMap:tex(bc)};
+}
+function blob(ctx,px,py,rad,col){ const g=ctx.createRadialGradient(px,py,0,px,py,rad); g.addColorStop(0,col); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.fillRect(px-rad,py-rad,rad*2,rad*2); }
+function makeSets(){
+  const rust = (x,rx,r,s,n)=>{ for(let i=0;i<n;i++){ const px=r()*s,py=r()*s,d=6+r()*22; blob(x,px,py,d,'rgba(128,62,22,.75)'); blob(rx,px,py,d,'rgba(245,245,245,.9)'); } };
+  return {
+    plate: pbrSet('#5b6368',205,(x,rx,bx,r,s)=>{
+      for(let j=0;j<10;j++) for(let i=0;i<10;i++){ const px=i*25.6+12, py=j*25.6+12, a=(i+j)%2?0.7:-0.7;
+        [[bx,gray(215)],[x,'rgba(190,200,205,.35)'],[rx,gray(120)]].forEach(([k,col])=>{ k.save(); k.translate(px,py); k.rotate(a); k.fillStyle=col; k.fillRect(-9,-2.5,18,5); k.restore(); }); }
+      rust(x,rx,r,s,3);
+      x.strokeStyle='rgba(205,212,215,.55)'; x.lineWidth=3; x.strokeRect(1,1,s-2,s-2); rx.strokeStyle=gray(95); rx.lineWidth=5; rx.strokeRect(1,1,s-2,s-2); }),
+    yellow: pbrSet('#f0bd00',85,(x,rx,bx,r,s)=>{ for(let i=0;i<60;i++){ const px=r()*s,py=r()*s,w=2+r()*7,h=1+r()*4; x.fillStyle=r()<0.5?'#5a3a22':'#6b7175'; x.fillRect(px,py,w,h); rx.fillStyle=gray(200); rx.fillRect(px,py,w,h); bx.fillStyle=gray(60); bx.fillRect(px,py,w,h); } }),
+    stripe: pbrSet('#f0bd00',95,(x,rx,bx,r,s)=>{ x.fillStyle='#15171a'; for(let i=-s;i<s*2;i+=64){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+32,0); x.lineTo(i+32-s,s); x.lineTo(i-s,s); x.fill(); } rust(x,rx,r,s,4); }),
+    steel: pbrSet('#8d969c',95,(x,rx,bx,r,s)=>{ for(let i=0;i<26;i++){ const px=r()*s,py=r()*s; blob(x,px,py,8+r()*26,'rgba(40,32,24,.45)'); blob(rx,px,py,18,'rgba(230,230,230,.6)'); } rust(x,rx,r,s,5); }),
+    paint: pbrSet('#c9d0d3',120,(x,rx,bx,r,s)=>{ for(let i=0;i<18;i++) blob(x,r()*s,r()*s,10+r()*20,'rgba(70,60,50,.3)'); rust(x,rx,r,s,5); }),
+    rubber: pbrSet('#17191b',235,(x,rx,bx,r,s)=>{ for(let i=0;i<s;i+=32){ bx.fillStyle=gray(70); bx.fillRect(0,i,s,7); } })
+  };
+}
+function gratingMaps(){
+  const [a,ax]=cv(128); ax.fillStyle='#000'; ax.fillRect(0,0,128,128); ax.fillStyle='#fff';
+  for(let i=0;i<8;i++) ax.fillRect(0,i*16,128,4);
+  for(let i=0;i<2;i++) ax.fillRect(i*64,0,5,128);
+  const [c,x]=cv(128); x.fillStyle='#8b949a'; x.fillRect(0,0,128,128); const r=mulberry32(9);
+  for(let i=0;i<30;i++) blob(x,r()*128,r()*128,6+r()*12,'rgba(130,70,30,.6)');
+  const alpha=tex(a), map=tex(c,true); alpha.repeat.set(4,4); map.repeat.set(4,4);
+  return {alpha,map};
+}
+function lin(hex){ return new THREE.Color(hex).convertSRGBToLinear(); }
+function std(o){ const m=new THREE.MeshStandardMaterial(Object.assign({envMapIntensity:0.55},o)); return m; }
+function flat(hex,rough,metal){ const k='f'+hex+'_'+rough+'_'+(metal||0); return mats[k]||(mats[k]=std({color:lin(hex),roughness:rough,metalness:metal||0})); }
+function glow(hex,int){ const k='g'+hex+'_'+int; if(!mats[k]){ mats[k]=std({color:lin(0x111111),emissive:lin(hex),emissiveIntensity:int,roughness:0.3}); mats[k].userData.glow=int; } return mats[k]; }
+function makeMaterials(){
+  mats={};
+  const S=makeSets(), pb=(set,o)=>{ const m=std(Object.assign({roughness:1,bumpScale:0.015},set,o)); m.userData.bump=set.bumpMap; return m; };
+  mats.plate=pb(S.plate,{metalness:0.35});
+  mats.yellow=pb(S.yellow,{metalness:0.1});
+  mats.stripe=pb(S.stripe,{metalness:0.1});
+  mats.steel=pb(S.steel,{metalness:0.8});
+  mats.paint=pb(S.paint,{metalness:0.2});
+  mats.rubber=pb(S.rubber,{metalness:0,bumpScale:0.04});
+  mats.structure=pb(S.paint,{color:lin(0x8fa0a8),metalness:0.3});
+  mats.pipeRed=pb(S.paint,{color:lin(0xc4392f),metalness:0.45});
+  mats.pipeGreen=pb(S.paint,{color:lin(0x3f9966),metalness:0.45});
+  /* further presets: galvanised, fiberglass (GRP), concrete, glass, coated pipe */
+  mats.galv=pb(S.steel,{color:lin(0xd3dce0),metalness:0.65,bumpScale:0.008});
+  mats.frp=std({color:lin(0xd9a21c),roughness:0.55,metalness:0});
+  mats.concrete=std({color:lin(0x8f918c),roughness:0.93,metalness:0});
+  mats.glass=std({color:lin(0x6fa9c4),roughness:0.06,metalness:0.3,transparent:true,opacity:0.45,envMapIntensity:1.3});
+  mats.coatBlue=pb(S.paint,{color:lin(0x3f6f9f),metalness:0.25,bumpScale:0.008});
+  const [bc,bx]=cv(64), gr=bx.createRadialGradient(32,32,2,32,32,32);
+  gr.addColorStop(0,'rgba(0,0,0,.55)'); gr.addColorStop(0.6,'rgba(0,0,0,.28)'); gr.addColorStop(1,'rgba(0,0,0,0)'); bx.fillStyle=gr; bx.fillRect(0,0,64,64);
+  mats.contact=new THREE.MeshBasicMaterial({map:tex(bc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+  const G=gratingMaps();
+  mats.grating=std({map:G.map,alphaMap:G.alpha,alphaTest:0.25,side:THREE.DoubleSide,metalness:0.6,roughness:0.55});
+  mats.gratingDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:G.alpha,alphaTest:0.25,side:THREE.DoubleSide});
+}
+
+/* ---------- canvas signs, gauges, labels ---------- */
+function canvasMat(w,h,draw,emissive){
+  const [c,x]=cv(w,h); draw(x,w,h); const t=tex(c,true);
+  const m=std({map:t,roughness:0.5,side:emissive===undefined?THREE.FrontSide:THREE.DoubleSide});
+  if(emissive){ m.emissiveMap=t; m.emissive=new THREE.Color(0xffffff); m.emissiveIntensity=emissive; m.userData.glow=emissive; }
+  return m;
+}
+function textMat(lines,bg,fg,w,h,emissive){
+  const key='t'+lines.join('|')+bg+w+'x'+h+(emissive||'');
+  if(mats[key]) return mats[key];
+  mats[key]=canvasMat(w,h,(x)=>{ x.fillStyle=bg; x.fillRect(0,0,w,h); x.strokeStyle=fg; x.lineWidth=5; x.strokeRect(4,4,w-8,h-8);
+    x.fillStyle=fg; x.textAlign='center'; x.textBaseline='middle'; const lh=(h-14)/lines.length;
+    lines.forEach((s,i)=>{ let fs=Math.min(lh*0.75,44); x.font='bold '+fs+'px sans-serif'; const tw=x.measureText(s).width; if(tw>w-20) x.font='bold '+(fs*(w-20)/tw)+'px sans-serif'; x.fillText(s,w/2,7+lh*(i+0.5)); }); },emissive);
+  const sm=mats[key]; if(!emissive){ sm.emissiveMap=sm.map; sm.emissive=new THREE.Color(0xffffff); sm.emissiveIntensity=0.16; } /* stays legible in shade */
+  sm.side=THREE.FrontSide; sm.userData.sign=true; return sm;
+}
+function panelMat(i){
+  const k='panel'+i;
+  return mats[k]||(mats[k]=canvasMat(256,160,(x,w,h)=>{ const r=mulberry32(40+i);
+    x.fillStyle='#06141c'; x.fillRect(0,0,w,h); x.font='bold 14px monospace'; x.fillStyle='#7fe7ff'; x.fillText('LOCAL CONTROL PANEL LCP-'+(101+i),8,18);
+    for(let g=0;g<3;g++){ const cx=44+g*84, cy=70; x.strokeStyle='#8aa'; x.lineWidth=4; x.beginPath(); x.arc(cx,cy,30,0,7); x.stroke();
+      const a=2.4+r()*4.4; x.strokeStyle='#ff6a4a'; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24); x.stroke();
+      x.fillStyle='#cde'; x.font='11px monospace'; x.fillText(['PSI','LEVEL','TEMP'][g],cx-16,cy+46); }
+    for(let j=0;j<10;j++){ x.fillStyle=r()<0.75?'#35ff7a':'#ff3b30'; x.beginPath(); x.arc(20+j*24,140,7,0,7); x.fill(); } },0.9));
+}
+
+/* ============================================================
+   GEOMETRY HELPERS
+   ============================================================ */
+let geoCache={};
+function boxGeo(w,h,d){
+  const k='b'+w+','+h+','+d; if(geoCache[k]) return geoCache[k];
+  const g=new THREE.BoxGeometry(w,h,d), uv=g.attributes.uv;
+  if(uv&&uv.count){ const f=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]; for(let i=0;i<24;i++){ const s=f[(i/4)|0]; uv.setXY(i,uv.getX(i)*Math.max(s[0]/2,0.12),uv.getY(i)*Math.max(s[1]/2,0.12)); } }
+  return geoCache[k]=g;
+}
+function cylGeo(r,h,seg){ const k='c'+r+','+h+','+(seg||12); return geoCache[k]||(geoCache[k]=new THREE.CylinderGeometry(r,r,h,seg||12)); }
+function sphGeo(r){ const k='s'+r; return geoCache[k]||(geoCache[k]=new THREE.SphereGeometry(r,12,9)); }
+function torGeo(r,t,arc){ const k='t'+r+','+t+','+(arc||7); return geoCache[k]||(geoCache[k]=new THREE.TorusGeometry(r,t,8,24,arc||Math.PI*2)); }
+function mesh(parent,geo,mat,x,y,z,rx,ry,rz){
+  const m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0); m.rotation.set(rx||0,ry||0,rz||0);
+  m.castShadow=m.receiveShadow=true; parent.add(m); return m;
+}
+const box=(p,m,w,h,d,x,y,z,rx,ry,rz)=>mesh(p,boxGeo(w,h,d),m,x,y,z,rx,ry,rz);
+const cyl=(p,m,r,h,x,y,z,rx,ry,rz,seg)=>mesh(p,cylGeo(r,h,seg),m,x,y,z,rx,ry,rz);
+const ball=(p,m,r,x,y,z)=>mesh(p,sphGeo(r),m,x,y,z);
+function plane(p,m,w,h,x,y,z,rx,ry,rz){ const k='p'+w+','+h; const g=geoCache[k]||(geoCache[k]=new THREE.PlaneGeometry(w,h)); const o=mesh(p,g,m,x,y,z,rx,ry,rz); o.castShadow=false;
+  if(m.userData.sign&&!rx){ const a=ry||0; mesh(p,g,m,x-Math.sin(a)*0.004,y,z-Math.cos(a)*0.004,0,a+Math.PI,0).castShadow=false; }
+  return o; }
+/* straight member between two points */
+function strut(p,m,a,b,r){
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=new THREE.Vector3().subVectors(B,A), len=d.length();
+  const o=cyl(p,m,r,Math.round(len*100)/100,0,0,0,0,0,0,8);
+  o.position.copy(A).addScaledVector(d,0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize()); return o;
+}
+function instanced(parent,geo,mat,list){
+  if(!list.length) return null;
+  const im=new THREE.InstancedMesh(geo,mat,list.length), d=new THREE.Object3D();
+  list.forEach((p,i)=>{ d.position.set(p[0],p[1],p[2]); d.rotation.set(p[3]||0,p[4]||0,0); d.updateMatrix(); im.setMatrixAt(i,d.matrix); });
+  im.castShadow=im.receiveShadow=true; im.frustumCulled=false; parent.add(im); return im;
+}
+/* merge static meshes of a group by material to cut draw calls */
+function mergeStatic(group){
+  group.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(group.matrixWorld).invert(), buckets=new Map(), gone=[];
+  (function walk(o){
+    if(o!==group && o.userData.dyn) return;
+    if(o.isMesh && !o.isInstancedMesh && !o.customDepthMaterial){
+      const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      const k=o.material.uuid+(o.castShadow?'c':'n');
+      if(!buckets.has(k)) buckets.set(k,{mat:o.material,cast:o.castShadow,p:[],n:[],u:[]});
+      const b=buckets.get(k), A=g.attributes;
+      for(const [dst,src] of [[b.p,A.position],[b.n,A.normal],[b.u,A.uv]]) if(src){ const a=src.array; for(let i=0;i<a.length;i++) dst.push(a[i]); }
+      g.dispose(); gone.push(o);
+    }
+    o.children.slice().forEach(walk);
+  })(group);
+  gone.forEach(o=>{ if(o.parent && !o.children.length) o.parent.remove(o); });
+  buckets.forEach(b=>{ const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
+    const m=new THREE.Mesh(g,b.mat); m.castShadow=b.cast; m.receiveShadow=true; group.add(m); });
+}
+
+/* ============================================================
+   WORLD STATE
+   ============================================================ */
+let world=null, levelGroups=[], colliders=[[],[],[]], interactables=[], lightSpecs=[], animators=[], npcs=[];
+let buildLevel=0;
+const block=(x0,z0,x1,z1,level)=>colliders[level===undefined?buildLevel:level].push([x0,z0,x1,z1]);
+function addSpec(level,type,o){ lightSpecs[level][type].push(o); }
+function beacon(g,x,y,z,level,wx,wz){
+  cyl(g,flat(0x333a40,0.5,0.5),0.13,0.1,x,y,z);
+  const m=std({color:lin(0x442200),emissive:lin(0xffa000),emissiveIntensity:1,roughness:0.2}); m.userData.glow=1;
+  const d=cyl(g,m,0.1,0.17,x,y+0.13,z); d.userData.dyn=true;
+  const spec={p:[wx,LEVELS[level].y+y+0.3,wz],c:0xffaa22,i:1.1,d:7,beacon:true,mat:m};
+  addSpec(level,'points',spec);
+}
+function floodMast(g,x,z,aimx,aimz,level,col){
+  const y=LEVELS[level].y, mast=flat(0x8a949b,0.45,0.7);
+  cyl(g,mast,0.07,4.1,x,y+2.05,z);
+  const head=new THREE.Group(); head.position.set(x,y+4.1,z); g.add(head); head.lookAt(aimx,y,aimz);
+  box(head,mast,0.55,0.32,0.2,0,0,0);
+  plane(head,glow(col,2.2),0.48,0.26,0,0,0.105);
+  addSpec(level,'spots',{p:[x,y+4,z],t:[aimx,y,aimz],c:col,i:1.25});
+}
+/* directional pipe label */
+function pipeLabel(p,text,bg,x,y,z,ry){ plane(p,textMat([text+'  \u25B6'],bg,'#ffffff',256,48),1.3,0.24,x,y,z,0,ry||0); }
+/* pipe run along X with flanges */
+function pipeRun(p,mat,x0,x1,y,z,r,label,bg){
+  cyl(p,mat,r,x1-x0,(x0+x1)/2,y,z,0,0,Math.PI/2);
+  for(let x=x0+1.5;x<x1-0.5;x+=4){ cyl(p,mats.steel,r*1.55,0.09,x,y,z,0,0,Math.PI/2,16); cyl(p,mats.steel,r*1.55,0.09,x+0.11,y,z,0,0,Math.PI/2,16); }
+  if(label){ for(let x=x0+3.6;x<x1-1;x+=9){ pipeLabel(p,label,bg,x,y,z+r+0.015); pipeLabel(p,label,bg,x,y,z-r-0.015,Math.PI); } }
+}
+function valve(p,x,y,z,r){
+  ball(p,mats.steel,r*1.5,x,y,z); cyl(p,mats.steel,0.04,0.45,x,y+0.25,z);
+  mesh(p,torGeo(0.2,0.028),mats.pipeRed,x,y+0.48,z,Math.PI/2);
+  box(p,mats.pipeRed,0.4,0.025,0.03,x,y+0.48,z); box(p,mats.pipeRed,0.03,0.025,0.4,x,y+0.48,z);
+}
+function controlPanel(g,x,z,ry,level,i){
+  const y=LEVELS[level].y, p=new THREE.Group(); p.position.set(x,y,z); p.rotation.y=ry; g.add(p);
+  box(p,mats.structure,0.1,1,0.1,-0.45,0.5,0); box(p,mats.structure,0.1,1,0.1,0.45,0.5,0);
+  box(p,mats.paint,1.3,0.85,0.2,0,1.35,0);
+  plane(p,panelMat(i),1.16,0.72,0,1.35,0.108);
+  ball(p,glow(i%2?0xff2a1a:0x22ff66,1.6),0.05,0.5,1.87,0.05);
+  addSpec(level,'points',{p:[x+Math.sin(ry)*0.7,y+1.5,z+Math.cos(ry)*0.7],c:i%2?0x66ccff:0x55ffaa,i:0.8,d:5});
+  block(x-0.65,z-0.25,x+0.65,z+0.25,level);
+}
+
+/* ---------- decks ---------- */
+function buildDeck(g,li,holes,railSkip){
+  const L=LEVELS[li], y=L.y, plates=[], grates=[], beamsX=[], beamsZ=[];
+  for(let x=L.x0+1;x<L.x1;x+=2) for(let z=L.z0+1;z<L.z1;z+=2){
+    if(holes.has(x+','+z)) continue;
+    let grate;
+    if(li===0) grate = z>13 || (Math.abs(x)<5);
+    else if(li===1) grate = !(x<-9&&z<-4) && !(x>5&&z>3&&x<13);
+    else grate = Math.abs(z)<4 || x<-13;
+    if(holes.size && li===1 && [...holes].some(h=>{const [a,b]=h.split(',').map(Number); return Math.abs(a-x)<=2&&Math.abs(b-z)<=2;})) grate=true;
+    (grate?grates:plates).push([x,grate?y-0.005:y-0.05,z, grate?-Math.PI/2:0]);
+  }
+  instanced(g,boxGeo(2,0.1,2),mats.plate,plates);
+  const gm=instanced(g,(geoCache.tile||(geoCache.tile=new THREE.PlaneGeometry(2,2))),mats.grating,grates);
+  if(gm) gm.customDepthMaterial=mats.gratingDepth;
+  /* support steel under the joints */
+  for(let z=L.z0;z<=L.z1;z+=4) box(g,mats.structure,L.x1-L.x0,0.22,0.1,(L.x0+L.x1)/2,y-0.17,z);
+  for(let x=L.x0;x<=L.x1;x+=4) box(g,mats.structure,0.1,0.2,L.z1-L.z0,x,y-0.18,(L.z0+L.z1)/2);
+  /* perimeter handrail in 2 m segments */
+  const posts=[];
+  const seg=(x,z,alongX)=>{
+    const key=li+':'+(alongX?x+','+z:z+'|'+x);
+    if(railSkip.has(key)) return;
+    const w=alongX?2:0.06, d=alongX?0.06:2;
+    box(g,mats.yellow,w,0.07,d,x,y+1.1,z); box(g,mats.yellow,w,0.05,d,x,y+0.58,z);
+    box(g,mats.yellow,alongX?2:0.025,0.14,alongX?0.025:2,x,y+0.07,z);
+    posts.push([x-(alongX?1:0),y+0.57,z-(alongX?0:1)],[x+(alongX?1:0),y+0.57,z+(alongX?0:1)]);
+  };
+  for(let x=L.x0+1;x<L.x1;x+=2){ seg(x,L.z0,true); seg(x,L.z1,true); }
+  for(let z=L.z0+1;z<L.z1;z+=2){ seg(L.x0,z,false); seg(L.x1,z,false); }
+  instanced(g,cylGeo(0.038,1.12,8),mats.yellow,posts);
+}
+function stairFlight(g,x,z0,y0,z1,y1){
+  const n=26, steps=[];
+  for(let i=1;i<=n;i++) steps.push([x,y0+(y1-y0)*i/n,z0+(z1-z0)*i/n]);
+  instanced(g,boxGeo(1.4,0.05,0.32),mats.plate,steps);
+  for(const dx of [-0.75,0.75]){
+    strut(g,mats.structure,[x+dx,y0,z0],[x+dx,y1,z1],0.09);
+    strut(g,mats.yellow,[x+dx,y0+1.05,z0],[x+dx,y1+1.05,z1],0.04);
+    for(let i=0;i<=6;i++){ const t=i/6, y=y0+(y1-y0)*t, z=z0+(z1-z0)*t; cyl(g,mats.yellow,0.028,1.05,x+dx,y+0.52,z); }
+  }
+}
+function stairZone(g,level,x,z,to,dest,yaw,label){
+  const y=LEVELS[level].y;
+  plane(g,mats.stripe,1.6,0.5,x,y+0.012,z,-Math.PI/2);
+  cyl(g,mats.yellow,0.04,1.82,x-0.85,y+0.91,z);
+  plane(g,textMat(['STAIRS',label],'#0b6b3a','#ffffff',256,128),0.9,0.45,x-0.85,y+2.05,z);
+  addInteract(g,level,x,y+1,z,1.8,2,1.2,{type:'stair',to,dest,yaw,title:'Stairs '+label});
+}
+function addInteract(g,level,x,y,z,w,h,d,data){
+  const m=new THREE.Mesh(boxGeo(w,h,d),mats.hit||(mats.hit=new THREE.MeshBasicMaterial({visible:false})));
+  m.position.set(x,y,z); m.userData=Object.assign({dyn:true,level},data); g.add(m); interactables.push(m); return m;
+}
+
+/* ============================================================
+   HAZARD 3D BUILDERS  (g = group at slot, floor y=0)
+   ============================================================ */
+const orange=()=>flat(0xff6a13,0.7), red=()=>flat(0xc8231c,0.45), white=()=>flat(0xeef0f2,0.4), dark=()=>flat(0x22272b,0.6,0.4), wood=()=>flat(0x9a6b3a,0.85);
+function slick(g,x,z,r){
+  const k='slick';
+  if(!mats[k]){ const [a,ax]=cv(256); ax.fillStyle='#000'; ax.fillRect(0,0,256,256); const rr=mulberry32(5); ax.fillStyle='#fff';
+    for(let i=0;i<26;i++){ ax.beginPath(); ax.arc(128+(rr()-0.5)*130,128+(rr()-0.5)*130,14+rr()*34,0,7); ax.fill(); }
+    mats[k]=std({color:lin(0x1c140c),roughness:0.07,metalness:0.85,alphaMap:tex(a),transparent:true,opacity:0.88,envMapIntensity:1.6,depthWrite:false}); }
+  const o=plane(g,mats[k],r*2,r*2,x,0.02,z,-Math.PI/2); o.userData.dyn=true;
+}
+const BUILDERS = {
+  lifering(g,bad){
+    cyl(g,mats.yellow,0.05,1.6,0,0.8,0); box(g,mats.paint,0.8,0.8,0.05,0,1.35,-0.06);
+    plane(g,textMat(['LIFE RING'],'#c8231c','#ffffff',256,64),0.8,0.2,0,1.9,0);
+    if(bad){ box(g,dark(),0.34,0.05,0.14,0,1.56,0.02); strut(g,white(),[0.1,1.55,0.05],[0.3,0.8,0.1],0.012); }
+    else { mesh(g,torGeo(0.3,0.09),orange(),0,1.35,0.07); for(const a of [0,1.57,3.14,4.71]) box(g,white(),0.1,0.2,0.2,Math.cos(a)*0.3,1.35+Math.sin(a)*0.3,0.07,0,0,a+1.57); }
+  },
+  net(g,bad){
+    box(g,mats.yellow,2.2,0.08,0.08,0,1.55,0); cyl(g,mats.yellow,0.05,1.6,-1.1,0.8,0); cyl(g,mats.yellow,0.05,1.6,1.1,0.8,0);
+    const m=flat(0xd9b96a,0.95);
+    for(let i=0;i<=10;i++){ const x=-1+i*0.2; if(bad&&(i===4||i===7)){ strut(g,m,[x,1.52,0],[x+0.05,1.05,0.08],0.016); strut(g,m,[x-0.03,0.6,0.02],[x-0.15,0.2,0.2],0.016); } else strut(g,m,[x,1.52,0],[x,0.3,0],0.016); }
+    for(let j=0;j<5;j++){ const y=0.35+j*0.27; if(bad&&j%2){ strut(g,m,[-1,y,0],[-0.3,y-0.04,0],0.016); strut(g,m,[0.5,y-0.2,0.1],[1,y,0],0.016); } else strut(g,m,[-1,y,0],[1,y,0],0.016); }
+    if(!bad) box(g,flat(0x22aa55,0.6),0.14,0.2,0.03,0.9,1.4,0.04);
+  },
+  handrail(g,bad,s){
+    /* segment runs along z on the west edge */
+    const m=bad?flat(0x7a3d18,0.95,0.3):mats.yellow;
+    for(const z of [-1,1]) cyl(g,m,0.04,1.12,0,0.57,z);
+    if(bad){ strut(g,m,[0,1.1,-1],[0.05,0.82,0.1],0.035); strut(g,m,[0.05,0.82,0.1],[0,1.1,1],0.035); strut(g,m,[0,0.58,-1],[0.1,0.4,-0.3],0.028); strut(g,m,[0,0.58,1],[0.05,0.2,0.4],0.028);
+      for(let i=0;i<7;i++) box(g,m,0.2,0.02,0.14,0.2+(i%3)*0.12,0.02,-0.7+i*0.22,0,i,0); }
+    else { box(g,m,0.06,0.07,2,0,1.1,0); box(g,m,0.05,0.05,2,0,0.58,0); box(g,m,0.025,0.14,2,0,0.07,0); }
+  },
+  crane(g,bad){
+    for(const [x,z,w,d] of [[0,-1.4,3,0.18],[0,1.4,3,0.18],[-1.5,0,0.18,2.8],[1.5,0,0.18,2.8]]) box(g,mats.stripe,w,0.015,d,x,0.015,z);
+    const load=new THREE.Group(); load.position.set(0,3.1,0); load.userData.dyn=true; g.add(load);
+    box(load,flat(0x2a6fb0,0.6,0.4),1.3,0.8,1,0,0,0);
+    for(const x of [-0.6,0.6]) for(const z of [-0.45,0.45]) strut(load,dark(),[x,0.4,z],[0,1.3,0],0.012);
+    strut(load,dark(),[0,1.3,0],[0,2.6,0],0.025); mesh(load,torGeo(0.13,0.035,4.7),mats.yellow,0,1.3,0);
+    mergeStatic(load); animators.push(t=>{ load.rotation.z=Math.sin(t*0.9)*0.05; load.rotation.x=Math.cos(t*0.7)*0.035; });
+    plane(g,textMat(['DANGER','SUSPENDED LOAD'],'#ffd400','#111111',256,128),1,0.5,1.7,1.5,0);
+    cyl(g,dark(),0.03,1.3,1.7,0.65,0);
+    if(!bad) for(const [x,z] of [[-1.5,-1.4],[1.5,-1.4],[1.5,1.4],[-1.5,1.4]]){ cyl(g,red(),0.04,1,x,0.5,z); cyl(g,dark(),0.18,0.05,x,0.03,z); strut(g,red(),[x,0.95,z],z<0?(x<0?[1.5,0.95,-1.4]:[1.5,0.95,1.4]):(x>0?[-1.5,0.95,1.4]:[-1.5,0.95,-1.4]),0.02); }
+  },
+  oil(g,bad){
+    if(bad){ slick(g,0,0,1.1); cyl(g,flat(0x24456b,0.5,0.6),0.29,0.85,1.3,0.3,-0.3,1.4,0.5,0); }
+    else { box(g,dark(),0.9,0.08,0.7,0,0.04,0); for(let i=0;i<4;i++) box(g,white(),0.45,0.02,0.35,0.9,0.02+i*0.022,0.2); cyl(g,flat(0xf0bd00,0.6),0.28,0.7,-0.9,0.35,0); }
+  },
+  swingrope(g,bad){
+    cyl(g,mats.structure,0.09,3.4,0,1.7,-0.3); strut(g,mats.structure,[0,3.35,-0.3],[0,3.35,0.9],0.08);
+    const m=flat(0x2b64b8,0.9); strut(g,m,[0,3.3,0.8],[0,0.7,0.8],0.04);
+    for(const y of [0.85,1.25,1.65]) ball(g,m,0.075,0,y,0.8);
+    if(bad) for(let i=0;i<14;i++){ const a=i*2.4; strut(g,white(),[0,1.3+(i%5)*0.07,0.8],[Math.cos(a)*0.17,1.2+(i%7)*0.06,0.8+Math.sin(a)*0.17],0.007); }
+    else box(g,flat(0x22aa55,0.6),0.1,0.16,0.02,0.07,2.1,0.8);
+  },
+  grating(g,bad){
+    for(const [x,z,w,d] of [[0,-1,2.1,0.09],[0,1,2.1,0.09],[-1,0,0.09,2],[1,0,0.09,2]]) box(g,mats.yellow,w,0.03,d,x,0.015,z);
+    if(bad){ const gm=plane(g,mats.grating,2,2,2,0.1,0,-Math.PI/2+0.02,0,0.25); gm.userData.dyn=true; gm.customDepthMaterial=mats.gratingDepth; block(g.position.x-1.05,g.position.z-1.05,g.position.x+1.05,g.position.z+1.05); }
+    else for(const x of [-0.85,0.85]) for(const z of [-0.85,0.85]) box(g,mats.steel,0.14,0.04,0.14,x,0.02,z);
+  },
+  dropped(g,bad){
+    for(const x of [-1,1]) cyl(g,mats.structure,0.05,2.6,x,1.3,-0.5);
+    box(g,mats.plate,2.1,0.06,0.9,0,2.6,-0.1);
+    if(bad){ for(let i=0;i<4;i++){ box(g,mats.steel,0.07,0.05,0.5,-0.7+i*0.45,2.67,0.32,0,0.3*i-0.4,0); mesh(g,torGeo(0.07,0.025),mats.steel,-0.7+i*0.45,2.66,0.58,Math.PI/2); } mesh(g,torGeo(0.11,0.04,4.5),mats.pipeRed,0.95,2.68,0.3,Math.PI/2); }
+    else { box(g,mats.yellow,2.1,0.2,0.05,0,2.72,0.34); box(g,dark(),0.9,0.2,0.4,0,2.73,-0.1); strut(g,mats.yellow,[-1,3,0.35],[1,3,0.35],0.02); for(let i=0;i<9;i++) strut(g,flat(0x22aa55,0.8),[-1+i*0.25,3,0.35],[-1+i*0.25,2.63,0.35],0.007); }
+    plane(g,textMat(['OVERHEAD TRAY'],'#1d4f8f','#ffffff',256,64),0.8,0.2,-1,1.7,-0.42);
+  },
+  light(g,bad){
+    cyl(g,mats.structure,0.06,2.9,0,1.45,0); box(g,dark(),0.8,0.18,0.3,0,2.95,0.1);
+    const lens=box(g,bad?flat(0x25282a,0.2,0.5):glow(0xfff2c8,2.4),0.7,0.06,0.24,0,2.84,0.1); lens.castShadow=false;
+    plane(g,textMat(['LIGHT L-07'],'#f0bd00','#111111',256,64),0.5,0.13,0,1.5,0.07);
+    if(!bad) addSpec(1,'points',{p:[g.position.x,LEVELS[1].y+2.6,g.position.z+0.5],c:0xfff0c0,i:1.3,d:8});
+  },
+  escape(g,bad){
+    box(g,flat(0x138a4a,0.6),1.5,0.012,3.2,0,0.012,0);
+    for(let i=-1;i<=1;i++) for(const s of [-1,1]) box(g,white(),0.1,0.014,0.5,s*0.16,0.02,i,0,s*0.7,0);
+    cyl(g,mats.structure,0.04,2.15,0.85,1.075,-1.4);
+    plane(g,textMat(['ESCAPE ROUTE','MUSTER \u2192'],'#0b7a3b','#ffffff',256,128,0.7),1,0.5,0.85,2.4,-1.4);
+    if(bad){ for(const [x,z] of [[-0.35,0],[0.3,0.25],[-0.05,-0.6]]) { cyl(g,flat(0x2456a8,0.45,0.5),0.3,0.9,x,0.45,z,0,0,0,16); mesh(g,torGeo(0.3,0.02),mats.steel,x,0.62,z,Math.PI/2); }
+      box(g,wood(),1.2,0.14,0.8,0,1,0.1,0,0.3,0); block(g.position.x-0.7,g.position.z-0.95,g.position.x+0.65,g.position.z+0.6); }
+  },
+  flange(g,bad){
+    for(const x of [-1.3,1.3]){ cyl(g,mats.structure,0.06,1,x,0.5,0); }
+    pipeRun(g,mats.pipeRed,-1.7,1.7,1.1,0,0.17); pipeLabel(g,'CRUDE OIL','#8a2a12',-0.85,1.1,0.19);
+    for(const x of [0.35,0.47]) cyl(g,mats.steel,0.3,0.1,x,1.1,0,0,0,Math.PI/2,20);
+    for(let i=0;i<8;i++){ const a=i*Math.PI/4; cyl(g,dark(),0.028,0.3,0.41,1.1+Math.sin(a)*0.25,Math.cos(a)*0.25,0,0,Math.PI/2,6); }
+    block(g.position.x-1.7,g.position.z-0.3,g.position.x+1.7,g.position.z+0.3);
+    if(bad){ slick(g,0.4,0.15,0.75); const m=std({color:lin(0x3a2408),roughness:0.08,metalness:0.6}); const d=ball(g,m,0.035,0.41,0.8,0.22); d.userData.dyn=true; animators.push(t=>{ const k=(t*0.9)%1; d.position.y=0.84-k*k*0.82; });
+      box(g,flat(0x1a1006,0.1,0.7),0.13,0.3,0.03,0.41,0.86,0.28); }
+  },
+  jbox(g,bad){
+    cyl(g,mats.structure,0.06,1.3,0,0.65,-0.05); box(g,dark(),0.7,0.6,0.22,0,1.45,0);
+    strut(g,dark(),[-0.2,1.15,0],[-0.2,0,0],0.035); strut(g,dark(),[0.2,1.15,0],[0.2,0,0],0.035);
+    plane(g,textMat(['Ex e  JB-12','440 V'],'#f0bd00','#111111',256,96),0.4,0.15,0,1.86,0.02);
+    if(bad){ box(g,flat(0x3a4248,0.5,0.6),0.66,0.56,0.04,0.62,1.45,0.3,0,-1.0,0); box(g,flat(0x0a0a0a,0.9),0.6,0.5,0.02,0,1.45,0.115);
+      [0xd22a1e,0xf0bd00,0x2a62d2,0x22aa55].forEach((c,i)=>{ strut(g,flat(c,0.5),[-0.2+i*0.12,1.6,0.13],[0.3-i*0.13,1.2,0.34],0.018); ball(g,flat(0xd8985a,0.3,0.9),0.025,0.3-i*0.13,1.2,0.34); }); }
+    else { box(g,mats.paint,0.66,0.56,0.04,0,1.45,0.13); for(const x of [-0.28,0.28]) for(const y of [-0.23,0.23]) ball(g,mats.steel,0.028,x,1.45+y,0.16); }
+    block(g.position.x-0.4,g.position.z-0.2,g.position.x+0.4,g.position.z+0.2);
+  },
+  loto(g,bad){
+    box(g,mats.structure,1.7,0.15,0.8,0,0.08,0); cyl(g,mats.pipeGreen,0.3,0.7,-0.4,0.5,0,0,0,Math.PI/2,18); cyl(g,mats.steel,0.24,0.4,0.45,0.5,0,0,0,Math.PI/2,18); cyl(g,mats.steel,0.07,0.3,0.1,0.5,0,0,0,Math.PI/2);
+    box(g,mats.stripe,0.45,0.04,0.4,0.2,0.18,0.7);
+    cyl(g,mats.structure,0.05,1,1.2,0.5,0.2); box(g,mats.paint,0.45,0.55,0.2,1.2,1.25,0.2); box(g,red(),0.08,0.25,0.08,1.2,1.25,0.34);
+    plane(g,textMat(['ISOLATOR P-201'],'#ffffff','#111111',256,64),0.45,0.11,1.2,1.62,0.31);
+    if(!bad){ mesh(g,torGeo(0.06,0.018),mats.steel,1.2,1.18,0.4); box(g,red(),0.12,0.12,0.06,1.2,1.08,0.4); plane(g,textMat(['DANGER','DO NOT OPERATE'],'#c8231c','#ffffff',192,192),0.22,0.22,1.33,0.88,0.4); }
+    block(g.position.x-0.9,g.position.z-0.45,g.position.x+1.45,g.position.z+0.45);
+  },
+  hotwork(g,bad){
+    box(g,mats.steel,1.2,0.08,0.7,0,0.8,0); for(const x of [-0.5,0.5]) for(const z of [-0.25,0.25]) box(g,dark(),0.06,0.8,0.06,x,0.4,z);
+    cyl(g,mats.pipeRed,0.14,0.9,0,0.98,0,0,0,Math.PI/2); box(g,flat(0x2456a8,0.5,0.4),0.5,0.5,0.4,-1,0.25,0.3); strut(g,dark(),[-1,0.5,0.3],[0.1,1.1,0.1],0.02);
+    const sparkMat=mats.spark||(mats.spark=new THREE.MeshBasicMaterial({color:0xffc14a}));
+    const sp=[]; for(let i=0;i<18;i++){ const s=box(g,sparkMat,0.025,0.025,0.08,0.1,1.1,0.1); s.userData.dyn=true; s.castShadow=false; sp.push(s); }
+    animators.push(t=>sp.forEach((s,i)=>{ const k=(t*1.6+i/18)%1, a=i*2.39; s.position.set(0.1+Math.cos(a)*k*(bad?1.5:0.6),1.1+k*0.8-k*k*1.9,0.1+Math.sin(a)*k*(bad?1.5:0.6)); }));
+    ball(g,glow(0xbfe0ff,3),0.04,0.1,1.13,0.1);
+    if(!bad){ const fr=flat(0x9b2f22,0.95); box(g,fr,2.2,1.7,0.05,0,0.95,-0.9); box(g,fr,0.05,1.7,1.6,1.2,0.95,-0.1); box(g,flat(0x777d82,1),1.7,0.02,1.2,0,0.02,0);
+      cyl(g,red(),0.14,0.6,0.9,0.3,0.7); box(g,dark(),0.2,0.07,0.06,0.9,0.66,0.7); }
+    block(g.position.x-1.25,g.position.z-0.45,g.position.x+0.65,g.position.z+0.45);
+  },
+  hose(g,bad){
+    cyl(g,flat(0x2e7d4f,0.45,0.5),0.45,1.1,-0.8,0.6,0,0,0,0,18); box(g,mats.structure,1.1,0.1,1.1,-0.8,0.05,0);
+    cyl(g,mats.steel,0.09,0.55,-0.15,0.6,0,0,0,Math.PI/2); cyl(g,mats.steel,0.16,0.1,0.12,0.6,0,0,0,Math.PI/2,16);
+    [[0.15,0.6,0],[0.6,0.35,0.15],[0.9,0.09,0.5],[1.4,0.09,0.2],[1.7,0.09,-0.6]].reduce((a,b)=>{ strut(g,mats.rubber,a,b,0.08); ball(g,mats.rubber,0.08,...b); return b; });
+    plane(g,textMat(['METHANOL','TRANSFER'],'#ffffff','#111111',256,128),0.5,0.25,-0.8,0.8,0.47);
+    if(!bad){ const c=flat(0x39c95a,0.4,0.3); strut(g,c,[-0.2,0.72,0.05],[0.1,1,0.2],0.018); strut(g,c,[0.1,1,0.2],[0.55,0.42,0.15],0.018); box(g,dark(),0.09,0.14,0.12,-0.2,0.72,0.05); box(g,dark(),0.09,0.14,0.12,0.55,0.42,0.15); }
+    block(g.position.x-1.35,g.position.z-0.55,g.position.x+0.25,g.position.z+0.55);
+  },
+  gastest(g,bad){
+    for(const x of [-0.6,0.6]) cyl(g,mats.structure,0.04,1.9,x,0.95,0);
+    const lines=bad?['PERMIT HW-0412','GAS TEST: LEL 0%','TESTED: YESTERDAY 07:00','VALID FOR: 4 HOURS']:['PERMIT HW-0412','GAS TEST: LEL 0%','TESTED: TODAY, <1 H AGO','VALID FOR: 4 HOURS'];
+    plane(g,textMat(lines,'#f4f4ee','#14202a',384,256),1.3,0.87,0,1.45,0.02);
+    box(g,mats.paint,1.36,0.92,0.03,0,1.45,-0.01); plane(g,textMat(lines,'#f4f4ee','#14202a',384,256),1.3,0.87,0,1.45,-0.03,0,Math.PI);
+    block(g.position.x-0.7,g.position.z-0.1,g.position.x+0.7,g.position.z+0.1);
+  },
+  housekeeping(g,bad){
+    if(bad){ let p=[-1.6,0.07,-0.4]; [[-0.9,0.07,0.5],[-0.3,0.07,-0.3],[0.2,0.07,0.6],[0.8,0.07,-0.5],[1.6,0.07,0.2]].forEach(q=>{ strut(g,mats.rubber,p,q,0.06); ball(g,mats.rubber,0.06,...q); p=q; });
+      mesh(g,torGeo(0.4,0.06),mats.rubber,-0.5,0.07,0.1,Math.PI/2); for(let i=0;i<6;i++) cyl(g,mats.steel,0.05,0.5,-0.8+i*0.33,0.05,-0.6+(i%3)*0.5,0,i*0.8,Math.PI/2); box(g,wood(),1.1,0.06,0.14,0.6,0.04,0.4,0,0.9,0); }
+    else { cyl(g,mats.structure,0.05,1.2,0,0.6,-0.9); for(let i=0;i<4;i++) mesh(g,torGeo(0.36,0.055),mats.rubber,0,0.9,-0.85+i*0.09); box(g,mats.yellow,1.2,0.05,0.5,0.2,0.04,-0.85); for(let i=0;i<5;i++) cyl(g,mats.steel,0.05,1,0.2,0.1,-1.05+i*0.1,0,0,Math.PI/2); }
+  },
+  ppe(g,bad){
+    box(g,wood(),1.2,0.08,0.7,0,0.9,0); for(const x of [-0.52,0.52]) for(const z of [-0.28,0.28]) box(g,dark(),0.07,0.9,0.07,x,0.45,z);
+    box(g,flat(0x2456a8,0.5,0.4),0.3,0.22,0.22,-0.15,1.06,0);
+    const disc=cyl(g,mats.steel,0.13,0.03,0.08,1.08,0,0,0,Math.PI/2,20); disc.userData.dyn=true;
+    if(bad){ const sm=mats.spark||(mats.spark=new THREE.MeshBasicMaterial({color:0xffc14a})), sp=[]; for(let i=0;i<10;i++){ const s=box(g,sm,0.02,0.02,0.07,0.1,1,0); s.userData.dyn=true; sp.push(s); }
+      animators.push(t=>{ disc.rotation.y=t*25; sp.forEach((s,i)=>{ const k=(t*2+i/10)%1; s.position.set(0.15+k*0.9,1.02+k*0.3-k*k*1.2,(i%5-2)*0.07*k*3); }); }); }
+    cyl(g,mats.yellow,0.035,1.7,0.85,0.85,0); box(g,mats.yellow,0.5,0.05,0.05,0.85,1.7,0);
+    box(g,std({color:lin(0x9fd4ee),transparent:true,opacity:0.55,roughness:0.1}),0.25,0.3,0.03,0.72,1.48,0.03);
+    mesh(g,torGeo(0.12,0.018,Math.PI),dark(),1.02,1.6,0,0,0,0); for(const x of [0.9,1.14]) box(g,red(),0.08,0.13,0.1,x,1.56,0);
+    plane(g,textMat(['FACE SHIELD + EAR','PROTECTION REQUIRED'],'#1d4f8f','#ffffff',256,96),0.7,0.26,0,0.55,0.37);
+    block(g.position.x-0.65,g.position.z-0.4,g.position.x+1.15,g.position.z+0.4);
+  },
+  cylinders(g,bad){
+    box(g,mats.structure,1.7,0.06,0.6,0,0.03,0); for(const x of [-0.85,0.85]) box(g,mats.yellow,0.07,1.3,0.07,x,0.65,-0.28);
+    box(g,mats.yellow,1.7,0.07,0.07,0,1,-0.28);
+    const cols=[0x1c1f22,0x1c1f22,0x8c2a20,0x8c2a20];
+    cols.forEach((c,i)=>{ const x=-0.6+i*0.4;
+      if(bad&&i===3){ cyl(g,flat(c,0.4,0.6),0.15,1.4,0.6,0.19,0.8,0,0,Math.PI/2); cyl(g,flat(0xc9a227,0.3,0.9),0.05,0.12,1.36,0.19,0.8,0,0,Math.PI/2); return; }
+      const lean=bad?(i-1)*0.07:0; cyl(g,flat(c,0.4,0.6),0.15,1.4,x,0.76,0,0,0,lean); cyl(g,flat(c,0.4,0.6),0.075,0.16,x-lean*0.78,1.54,0,0,0,lean); });
+    if(!bad){ strut(g,mats.steel,[-0.85,1.1,0.17],[0.85,1.1,0.17],0.022); for(let i=0;i<4;i++) cyl(g,mats.steel,0.1,0.1,-0.6+i*0.4,1.62,0); }
+    plane(g,textMat(['GAS CYLINDER RACK'],'#ffffff','#c8231c',256,64),1,0.25,0,1.85,-0.28);
+    block(g.position.x-0.9,g.position.z-0.35,g.position.x+0.9,g.position.z+0.3);
+  },
+  shower(g,bad){
+    const gm=flat(0x17a05a,0.35,0.3);
+    cyl(g,gm,0.05,2.3,0,1.15,-0.3); strut(g,gm,[0,2.28,-0.3],[0,2.28,0.2],0.04); cyl(g,mats.yellow,0.16,0.08,0,2.22,0.22);
+    cyl(g,mats.yellow,0.22,0.08,0,0.98,0); ball(g,gm,0.05,-0.08,1.05,0); ball(g,gm,0.05,0.08,1.05,0); strut(g,mats.steel,[0.25,2.2,0],[0.25,1.5,0],0.012);
+    plane(g,textMat(['EMERGENCY','SHOWER / EYEWASH'],'#0b7a3b','#ffffff',256,128,0.5),0.8,0.4,0,2.65,-0.28);
+    for(const [x,z,w,d] of [[0,0.95,1.4,0.1],[-0.7,0.35,0.1,1.2],[0.7,0.35,0.1,1.2]]) box(g,mats.stripe,w,0.012,d,x,0.012,z);
+    if(bad){ for(const [x,y,z,s] of [[-0.35,0.3,0.55,0.6],[0.35,0.3,0.6,0.6],[0,0.86,0.55,0.5]]){ box(g,wood(),s,s,s,x,y,z,0,x,0); box(g,dark(),s+0.01,0.05,s+0.01,x,y,z,0,x,0); }
+      block(g.position.x-0.7,g.position.z-0.4,g.position.x+0.7,g.position.z+0.9); }
+    else block(g.position.x-0.15,g.position.z-0.4,g.position.x+0.15,g.position.z-0.2);
+  }
+};
+/* soft contact shadow [x-offset, half-width, half-depth] */
+const CONTACT={loto:[0.2,1.3,0.7],hotwork:[0,1,0.65],hose:[-0.5,1,0.8],ppe:[0.2,1.1,0.65],cylinders:[0,1.1,0.55],jbox:[0,0.45,0.35],lifering:[0,0.4,0.35],light:[0,0.35,0.35],gastest:[0,0.85,0.3]};
+/* interaction box [w,h,d, centre-y, x-offset] per item (default 1.6,2,1.4) */
+const HITBOX={lifering:[1,1.6,0.6,1.3],net:[2.3,1.6,0.6,1],handrail:[0.8,1.4,2,0.7],crane:[2.6,3,2.4,2],oil:[2,0.5,2,0.25],swingrope:[0.7,2.4,0.7,1.7],grating:[2,0.5,2,0.25],dropped:[2.2,1.2,1.2,2.6],light:[1,3,0.6,1.7],escape:[1.6,1.6,2.6,0.8],flange:[1.8,1.2,1,1],jbox:[1,1.2,0.7,1.45],loto:[2.4,1.7,1,0.9],hotwork:[2,1.6,1.2,0.9],hose:[2.2,1.3,1.2,0.65],gastest:[1.4,1.1,0.4,1.45],housekeeping:[3,0.7,1.8,0.35],ppe:[2,1.8,0.9,1],cylinders:[1.9,1.8,1,0.9],shower:[1.5,2.4,1.4,1.3]};
+
+/* ============================================================
+   WORKERS: stylised articulated humans in offshore PPE
+   Parts: legs + boots (planted) | upper body + arms (breathes) | head + hard hat (looks)
+   ============================================================ */
+const UP=new THREE.Vector3(0,1,0);
+function taper(p,m,a,b,r0,r1){ /* tapered limb from a (radius r0) to b (radius r1) */
+  const A=new THREE.Vector3(...a), d=new THREE.Vector3(...b).sub(A), len=Math.round(d.length()*1000)/1000;
+  const k='tp'+r0+','+r1+','+len, g=geoCache[k]||(geoCache[k]=new THREE.CylinderGeometry(r1,r0,len,10));
+  const o=mesh(p,g,m,0,0,0); o.position.copy(A).addScaledVector(d,0.5); o.quaternion.setFromUnitVectors(UP,d.normalize()); return o;
+}
+const oval=(p,m,r,x,y,z,sx,sy,sz)=>{ const o=ball(p,m,r,x,y,z); o.scale.set(sx,sy,sz); return o; };
+function lathe(p,m,key,profile,y,sz){
+  const g=geoCache[key]||(geoCache[key]=new THREE.LatheGeometry(profile.map(q=>new THREE.Vector2(q[0],q[1])),14));
+  const o=mesh(p,g,m,0,y,0); o.scale.z=sz; return o;
+}
+function makeWorker(def,i){
+  const g=new THREE.Group(), suit=orange(), hat=white(), skin=flat([0xb98260,0xa9714f,0xc99572][i%3],0.75), boot=flat(0x1b1a18,0.75),
+        glove=flat(0x2f3b40,0.9), refl=glow(0xcfd8de,0.25), strap=flat(0x14171a,0.8), vest=flat(0xd8e62e,0.7);
+  /* legs */
+  for(const s of [-1,1]){
+    const hip=[s*0.095,0.95,0], knee=[s*0.115,0.52,0.012], ankle=[s*0.13,0.13,-0.005];
+    taper(g,suit,hip,knee,0.098,0.072); ball(g,suit,0.074,...knee); taper(g,suit,knee,ankle,0.072,0.056);
+    taper(g,refl,[s*0.124,0.33,0.005],[s*0.127,0.265,0.002],0.07,0.067);
+    taper(g,boot,[s*0.131,0.19,-0.005],[s*0.134,0.05,0],0.064,0.07);
+    oval(g,boot,0.072,s*0.136,0.058,0.055,0.95,0.72,1.75); box(g,strap,0.14,0.022,0.27,s*0.136,0.012,0.045);
+  }
+  /* upper body, pivot at the hips */
+  const up=new THREE.Group(); up.position.set(0,0.95,0); up.userData.dyn=true; g.add(up);
+  lathe(up,suit,'torso',[[0.001,-0.07],[0.165,-0.03],[0.15,0.1],[0.175,0.28],[0.205,0.42],[0.19,0.5],[0.09,0.56],[0.001,0.57]],0,0.68);
+  taper(up,strap,[0,0.035,0],[0,0.095,0],0.168,0.162).scale.z=0.7;
+  if(def.level===0){ /* work vest near open water */
+    lathe(up,vest,'vest',[[0.19,0.12],[0.215,0.28],[0.23,0.42],[0.205,0.51],[0.13,0.545]],0,0.78);
+    box(up,strap,0.028,0.36,0.012,0,0.32,0.178);
+    taper(up,refl,[0,0.25,0],[0,0.295,0],0.219,0.224).scale.z=0.79;
+    for(const s of [-1,1]) box(up,refl,0.055,0.09,0.012,s*0.11,0.44,0.165,-0.2,0,0);
+  } else {
+    taper(up,refl,[0,0.29,0],[0,0.345,0],0.181,0.189).scale.z=0.71;
+    for(const s of [-1,1]) box(up,refl,0.04,0.19,0.012,s*0.095,0.44,0.13,-0.12,0,s*0.06);
+    box(up,strap,0.012,0.4,0.01,0,0.29,0.125);
+  }
+  /* arm: shoulder -> elbow -> wrist, with reflective cuff and glove */
+  const arm=(s,elbow,wrist)=>{
+    const sh=[s*0.215,0.475,0];
+    ball(up,suit,0.072,...sh); taper(up,suit,sh,elbow,0.064,0.05); ball(up,suit,0.052,...elbow); taper(up,suit,elbow,wrist,0.05,0.038);
+    const mid=k=>[0,1,2].map(n=>elbow[n]+(wrist[n]-elbow[n])*k);
+    taper(up,refl,mid(0.62),mid(0.78),0.047,0.044); oval(up,glove,0.047,wrist[0],wrist[1]-0.018,wrist[2]+0.012,0.85,1.1,1);
+  };
+  if(def.prop==='clipboard'){
+    arm(-1,[-0.265,0.2,0.04],[-0.13,0.18,0.245]); arm(1,[0.265,0.19,0.03],[0.1,0.25,0.25]);
+    box(up,wood(),0.27,0.36,0.022,-0.045,0.25,0.275,-0.5); box(up,hat,0.23,0.3,0.006,-0.045,0.255,0.29,-0.5);
+    strut(up,strap,[0.09,0.25,0.3],[0.04,0.3,0.32],0.007);
+  } else if(def.prop==='wrench'){
+    arm(-1,[-0.33,0.22,-0.03],[-0.2,0.07,0.07]); arm(1,[0.29,0.19,0.02],[0.3,-0.05,0.09]);
+    box(up,mats.steel,0.035,0.34,0.022,0.305,-0.16,0.11); mesh(up,torGeo(0.048,0.018,4.6),mats.steel,0.305,-0.36,0.11,0,0,-0.7);
+  } else { /* welder: hood held under one arm */
+    arm(-1,[-0.3,0.2,-0.02],[-0.22,0.05,0.14]); arm(1,[0.27,0.19,0.02],[0.3,-0.06,0.07]);
+    oval(up,dark(),0.15,-0.27,0.13,0.11,0.8,1.05,0.9); box(up,flat(0x0c2a18,0.1,0.6),0.11,0.055,0.012,-0.29,0.16,0.245,0,-0.25,0);
+  }
+  box(up,dark(),0.055,0.11,0.035,0.12,0.43,0.16); strut(up,dark(),[0.135,0.48,0.165],[0.14,0.56,0.15],0.007); /* radio */
+  taper(up,skin,[0,0.54,0],[0,0.64,0.005],0.056,0.05);
+  /* head */
+  const hd=new THREE.Group(); hd.position.set(0,0.73,0.008); hd.userData.dyn=true; up.add(hd);
+  oval(hd,skin,0.108,0,0,0,0.9,1.14,0.98);
+  for(const s of [-1,1]) oval(hd,skin,0.022,s*0.098,-0.005,0,0.6,1.2,0.9);
+  oval(hd,skin,0.02,0,-0.012,0.106,0.8,1,1);
+  box(hd,strap,0.15,0.026,0.012,0,0.022,0.101); /* safety glasses */
+  mesh(hd,geoCache.helm||(geoCache.helm=new THREE.SphereGeometry(0.132,18,9,0,Math.PI*2,0,Math.PI/2)),hat,0,0.055,-0.004).scale.set(1,0.95,1.1);
+  cyl(hd,hat,0.15,0.016,0,0.058,0.004,0,0,0,20).scale.z=1.12; box(hd,hat,0.035,0.02,0.2,0,0.175,-0.004);
+  for(const s of [-1,1]) strut(hd,strap,[s*0.1,0.05,0.02],[s*0.045,-0.11,0.055],0.006); /* chin strap */
+  mergeStatic(hd); mergeStatic(up); mergeStatic(g);
+  g.userData.parts={up,hd};
+  return g;
+}
+
+/* ============================================================
+   DECORATIVE STRUCTURE (no colliders, no interaction, fixed layout)
+   Deliberately no extra life rings, loose hoses or cylinders, so that
+   scenery can never be mistaken for an audit item.
+   ============================================================ */
+function contact(p,x,z,w,d){ const o=plane(p,mats.contact,w*2,d*2,x,0.016,z,-Math.PI/2); o.receiveShadow=false; return o; }
+function ibeam(p,a,b,y,fixed,alongX){
+  const len=b-a, mid=(a+b)/2;
+  const put=(h,wd,dy,m)=>alongX?box(p,m,len,h,wd,mid,y+dy,fixed):box(p,m,wd,h,len,fixed,y+dy,mid);
+  put(0.36,0.05,0,mats.structure); put(0.045,0.24,0.2,mats.structure); put(0.045,0.24,-0.2,mats.structure);
+}
+function extinguisher(p,x,z){ cyl(p,red(),0.11,0.55,x,0.62,z); cyl(p,dark(),0.035,0.1,x,0.95,z); box(p,mats.paint,0.34,0.9,0.04,x,0.75,z-0.13); plane(p,textMat(['FIRE POINT'],'#c8231c','#ffffff',256,64),0.5,0.125,x,1.35,z-0.1); }
+function cabinet(p,x,z,label){ box(p,mats.frp,0.8,1,0.3,x,0.75,z); box(p,dark(),0.02,0.9,0.01,x,0.75,z+0.156); plane(p,textMat(label,'#0b7a3b','#ffffff',256,96),0.7,0.26,x,1.42,z+0.02); }
+function bulkhead(p,x,y,z){ box(p,dark(),0.34,0.13,0.14,x,y,z); box(p,glow(0xfff2c8,1.4),0.28,0.05,0.1,x,y-0.08,z); }
+function buildStructure(S,g0,g1,g2){
+  /* primary girders under the cellar and main decks */
+  for(const y of [5.55,11.55]){
+    for(const z of [-10,6.5]) ibeam(S,-16,16,y,z,true);
+    for(const x of [-16,-5.5,5.5,16]) ibeam(S,-10,11.8,y,x,false);
+  }
+  /* knee braces at the column heads, kept above head height */
+  for(const y of [5.3,11.3]) for(const x of [-16,-5.5,5.5,16]) for(const z of [-10,6.5]) for(const d of [-1,1]) if(Math.abs(x+d*1.5)<=16.2) strut(S,mats.structure,[x,y-1.5,z],[x+d*1.5,y,z],0.08);
+  /* jacket bracing and boat-landing frame at the waterline */
+  for(const x of [-16,-5.5,5.5,16]){ strut(S,mats.structure,[x,-1.3,-10],[x,-1.3,6.5],0.2); strut(S,mats.structure,[x,-3.6,6.5],[x,-0.3,18.8],0.14); strut(S,mats.structure,[x,-0.9,6.5],[x,-0.9,18.8],0.14); cyl(S,mats.structure,0.42,4,x,-6,-10); cyl(S,mats.structure,0.42,4,x,-6,6.5); }
+  for(const [a,b] of [[-16,-5.5],[5.5,16]]){ strut(S,mats.structure,[a,-3.6,6.5],[b,-0.4,6.5],0.13); strut(S,mats.structure,[b,-3.6,6.5],[a,-0.4,6.5],0.13); }
+  strut(S,mats.coatBlue,[-16,-0.55,19.15],[16,-0.55,19.15],0.16); strut(S,mats.coatBlue,[-16,-1.7,19.15],[16,-1.7,19.15],0.12);
+  for(let x=-16;x<=16;x+=4) strut(S,mats.coatBlue,[x,-3.4,19.15],[x,-0.05,19.15],0.11);
+  for(const x of [-8,8]){ for(const d of [-0.28,0.28]) strut(S,mats.galv,[x+d,-3.4,19.35],[x+d,1.15,19.35],0.035); for(let y=-3.2;y<0.9;y+=0.3) strut(S,mats.galv,[x-0.28,y,19.35],[x+0.28,y,19.35],0.018); }
+
+  /* boat landing: pipe rack, risers, cable tray, safety equipment and signs */
+  pipeRun(g0,mats.coatBlue,-15,11,0.55,4.35,0.14,'SEAWATER','#1d4f8f');
+  pipeRun(g0,mats.pipeRed,-15,11,1.05,4.2,0.11,'FIREWATER','#8a1212');
+  pipeRun(g0,mats.galv,-15,11,3.3,4.4,0.13,'INSTR AIR','#1d4f8f');
+  box(g0,mats.structure,31,0.2,1.15,-0.5,-0.28,4.45); /* rack shelf tied into the deck edge */
+  for(let x=-14;x<=10;x+=4){ box(g0,mats.structure,0.1,3.9,0.1,x,1.55,4.1); box(g0,mats.structure,0.1,0.08,0.45,x,3.14,4.3); box(g0,mats.structure,0.1,0.08,0.45,x,0.38,4.3); }
+  for(const x of [-9,2,9]) valve(g0,x,0.55,4.35,0.14);
+  for(const x of [-10.5,-10]){ cyl(g0,x<-10.2?mats.pipeGreen:mats.pipeRed,0.13,9.4,x,1.2,3.85); for(const y of [0.2,2.4,4.6]) cyl(g0,mats.steel,0.2,0.09,x,y,3.85); }
+  for(const d of [-0.3,0.3]) box(g0,mats.galv,30,0.1,0.03,-0.5,5.05,7.4+d);
+  for(let x=-15.4;x<14.6;x+=0.6) box(g0,mats.galv,0.05,0.025,0.6,x,5.02,7.4);
+  for(const d of [-0.14,0,0.14]) box(g0,d?mats.rubber:flat(0x8a1f1a,0.7),30,0.05,0.07,-0.5,5.07,7.4+d);
+  for(let x=-14;x<=14;x+=4) strut(g0,mats.galv,[x,5.05,7.4],[x,5.8,7.4],0.018);
+  for(const x of [-10,-3,4,10]) bulkhead(g0,x,5.12,6.5);
+  cabinet(g0,-8,4.8,['EMERGENCY','EQUIPMENT']); extinguisher(g0,-9.3,4.85);
+  box(g0,flat(0xe2a100,0.5),0.4,0.55,0.18,3.6,1.3,4.85); plane(g0,textMat(['EMERGENCY','PHONE'],'#ffd400','#111111',256,96),0.36,0.14,3.6,1.72,4.95);
+  cyl(g0,mats.structure,0.05,1.1,3.6,0.55,4.82);
+  plane(g0,textMat(['MUSTER POINT'],'#0b7a3b','#ffffff',256,80,0.35),1.3,0.4,-4,1.75,5.02); cyl(g0,mats.galv,0.03,1.6,-4,0.8,4.98);
+  plane(g0,textMat(['DANGER','OPEN WATER'],'#ffd400','#111111',256,128),0.75,0.375,-1.8,0.82,18.94,0,Math.PI);
+  plane(g0,textMat(['NO SMOKING'],'#ffffff','#c8231c',256,80),0.8,0.25,-12,1.6,5.02); cyl(g0,mats.galv,0.03,1.5,-12,0.75,4.98);
+  /* painted walkway edges */
+  const paint=flat(0xf0bd00,0.75);
+  for(const z of [7.9,16.4]) box(g0,paint,26,0.006,0.07,-1.5,0.011,z);
+  for(const x of [-16,-5.5,5.5,16]) contact(g0,x,6.5,1.1,1.1);
+
+  /* cellar deck: plinths, wall-side equipment, contact shading */
+  for(const [x,z] of [[-12,-6],[14,6]]){ for(const d of [-1,1]) box(g1,mats.concrete,0.55,0.12,2.1,x+d,6.06,z); }
+  { const t=new THREE.Group(); t.position.y=6; g1.add(t);
+    extinguisher(t,3,-11.7); cabinet(t,-9.5,-11.7,['EMERGENCY','EQUIPMENT']);
+    for(const z of [-9,9]) for(let x=-12;x<=12;x+=12) bulkhead(t,x,5.25,z*0.7);
+    for(const z of [-9.4,9.4]) box(t,paint,30,0.006,0.07,0,0.011,z);
+    for(const x of [-12,0,12]) for(const z of [-8,8]) contact(t,x,z,0.6,0.6); }
+
+  /* main deck: control room glazing, roof rail, walkway edges */
+  box(g2,mats.glass,4.6,0.42,0.04,12,14.78,-7.9);
+  for(let x=9.7;x<=14.4;x+=1.55) box(g2,mats.structure,0.06,0.46,0.07,x,14.78,-7.9);
+  for(const x of [9,10.5,12,13.5,15]) cyl(g2,mats.yellow,0.025,0.8,x,15.55,-8.1);
+  box(g2,mats.yellow,6.2,0.05,0.05,12,15.95,-8.1);
+  for(const z of [-5.6,7.2]) box(g2,flat(0xf0bd00,0.75),24,0.006,0.07,0,12.011,z);
+  contact(g2,12,-7.8,3.8,0.8).position.y=12.016; contact(g2,-6,-8.2,3.6,0.8).position.y=12.016;
+}
+/* far platforms on the horizon: depth cue only, faded by haze */
+function buildHorizon(){
+  const g=new THREE.Group(); world.add(g);
+  const m=flat(0x5f7079,0.9), y=flat(0xb9952a,0.8);
+  [[-150,-90,1],[120,-160,0.8],[60,175,0.65]].forEach(([x,z,k])=>{
+    for(const dx of [-9,9]) for(const dz of [-6,6]) strut(g,y,[x+dx*k*1.25,-3,z+dz*k*1.25],[x+dx*k,14*k,z+dz*k],0.9*k);
+    for(const h of [13,19]) box(g,m,24*k,1.4*k,16*k,x,h*k,z);
+    box(g,m,9*k,6*k,8*k,x-5*k,23*k,z); box(g,m,6*k,3*k,6*k,x+6*k,21*k,z);
+    strut(g,m,[x+9*k,20*k,z],[x+22*k,33*k,z],0.5*k); strut(g,y,[x-8*k,19*k,z],[x-8*k,38*k,z],0.4*k);
+  });
+  g.traverse(o=>{ o.castShadow=o.receiveShadow=false; });
+  mergeStatic(g); g.children.forEach(o=>{ o.castShadow=o.receiveShadow=false; });
+}
+
+/* ============================================================
+   BUILD THE PLATFORM FOR ONE AUDIT
+   ============================================================ */
+let audit=null;
+function makeAudit(seed){
+  const r=mulberry32(seed), active=new Set(), slot={};
+  LEVELS.forEach((L,li)=>{ const pool=HAZARDS.filter(h=>h.level===li), n=L.pick[r()<0.5?0:1]; shuffle(pool,r).slice(0,n).forEach(h=>active.add(h.id)); });
+  HAZARDS.forEach(h=>slot[h.id]=h.slots[Math.floor(r()*h.slots.length)]);
+  const gaps=WORKERS.map(()=>{ const n=r()<0.35?0:(r()<0.7?1:2); return new Set(shuffle(CHECKS.map((_,k)=>k),r).slice(0,n)); });
+  return {seed, id:'BN-'+seed.toString(36).toUpperCase().padStart(7,'0'), rng:r, active, slot, gaps,
+    findings:{}, step7:{}, s7right:0, s7total:0, photos:[], notes:[], score:0, falsePos:0, time:0, last:null};
+}
+function disposeWorld(){
+  if(!world) return;
+  const geos=new Set(), ms=new Set(Object.values(mats));
+  world.traverse(o=>{ if(o.geometry) geos.add(o.geometry); if(o.material) ms.add(o.material); });
+  Object.values(geoCache).forEach(g=>geos.add(g));
+  geos.forEach(g=>g.dispose()); ms.forEach(m=>m.dispose&&m.dispose()); texList.forEach(t=>t.dispose());
+  scene.remove(world); world=null; geoCache={}; texList=[]; mats={};
+}
+function buildWorld(){
+  disposeWorld();
+  makeMaterials();
+  world=new THREE.Group(); scene.add(world);
+  levelGroups=[0,1,2].map(()=>{ const g=new THREE.Group(); world.add(g); return g; });
+  colliders=[[],[],[]]; interactables=[]; animators=[]; npcs=[];
+  lightSpecs=[0,1,2].map(()=>({spots:[],points:[]}));
+
+  /* cuts needed before the decks are laid */
+  const holes=[new Set(),new Set(),new Set()], rail=new Set();
+  if(audit.active.has('grating')){ const [x,z]=audit.slot.grating; holes[1].add(x+','+z); }
+  const [hx,hz]=audit.slot.handrail; rail.add('0:'+hz+'|'+hx);
+  rail.add('1:13,12');                    /* boat-cellar stair gate */
+  rail.add('1:3|-18'); rail.add('2:-3|-18');                   /* cellar-main stair gate */
+
+  /* ---- hazards ---- */
+  HAZARDS.forEach(h=>{
+    buildLevel=h.level;
+    const [x,z]=audit.slot[h.id], g=new THREE.Group(); g.position.set(x,LEVELS[h.level].y,z); levelGroups[h.level].add(g);
+    if(h.id==='lifering'||h.id==='net') g.rotation.y=Math.PI;   /* face the deck, not the sea */
+    BUILDERS[h.id](g,audit.active.has(h.id),h);
+    const sh=CONTACT[h.id]; if(sh) contact(g,sh[0],0,sh[1],sh[2]);
+    mergeStatic(g);
+    const hb=HITBOX[h.id]||[1.6,2,1.4,1];
+    addInteract(g,h.level,0,hb[3],0,hb[0],hb[1],hb[2],{type:'hazard',id:h.id,title:h.title});
+  });
+
+  /* ---- structure common to all levels ---- */
+  const S=new THREE.Group(); world.add(S);
+  for(const x of [-16,-5.5,5.5,16]) for(const z of [-10,6.5]){
+    cyl(S,mats.structure,0.42,15.7,x,3.85,z,0,0,0,14); block(x-0.42,z-0.42,x+0.42,z+0.42,1); if(z>5) block(x-0.42,z-0.42,x+0.42,z+0.42,0); cyl(S,mats.stripe,0.45,1.2,x,-1.6,z,0,0,0,14);
+  }
+  for(const z of [-10]) for(const [a,b] of [[-16,-5.5],[5.5,16]]){ strut(S,mats.structure,[a,-2,z],[b,5.6,z],0.14); strut(S,mats.structure,[b,-2,z],[a,5.6,z],0.14); }
+  for(const li of [0,1,2]){ buildDeck(levelGroups[li],li,holes[li],rail); }
+
+  /* ---- Boat Landing ---- */
+  let g=new THREE.Group(); levelGroups[0].add(g); buildLevel=0;
+  for(let x=-14;x<=14;x+=4){ cyl(g,mats.rubber,0.45,3,x,-0.9,19.55,0,0,0,16); for(let y=-1.8;y<0.2;y+=0.6) mesh(g,torGeo(0.47,0.07),mats.rubber,x,y,19.55,Math.PI/2); strut(g,dark(),[x,0,19],[x,0.3,19.5],0.05); }
+  for(const x of [-12,-2,6,15]){ cyl(g,mats.stripe,0.17,0.55,x,0.28,17.3,0,0,0,14); cyl(g,dark(),0.27,0.1,x,0.6,17.3); block(x-0.25,17.05,x+0.25,17.55); }
+  [[-15.2,6,mats.pipeRed,'PRODUCED WATER'],[-13.8,6,mats.pipeGreen,'SEAWATER']].forEach(([x,z,m],i)=>{ cyl(g,m,0.28,14,x,3.5,z); for(const y of [0.5,3,5.2]) cyl(g,mats.steel,0.42,0.14,x,y,z,0,0,0,18); plane(g,textMat(['\u25B2 '+['PROD WATER','SEAWATER'][i]],['#5a4632','#1d6b3f'][i],'#fff',256,64),0.8,0.2,x,1.6,z+0.3); block(x-0.35,z-0.35,x+0.35,z+0.35); });
+  stairFlight(g,13,18,0,12.1,6); block(12.15,11.8,13.85,18.2);
+  floodMast(g,-15.4,17.8,-7,12,0,0xfff0d0); floodMast(g,15.4,17.8,6,12,0,0xd8ecff); floodMast(g,-1,5.6,-1,14,0,0xfff0d0);
+  controlPanel(g,7,5.7,0,0,0); beacon(g,15.6,2.4,6,0,15.6,6); cyl(g,mats.structure,0.05,2.4,15.6,1.2,6);
+  plane(g,textMat(['BOAT LANDING','WORK VEST REQUIRED'],'#1d4f8f','#ffffff',384,128,0.35),3,1,0,2.4,5.2);
+  cyl(g,dark(),0.04,2.4,-1.4,1.2,5.2); cyl(g,dark(),0.04,2.4,1.4,1.2,5.2);
+  stairZone(g,0,13,11.2,1,[13,9.5],0,'UP to Cellar');
+  mergeStatic(g);
+
+  /* ---- Cellar Deck ---- */
+  g=new THREE.Group(); levelGroups[1].add(g); buildLevel=1; const c=6;
+  for(const x of [-12,0,12]) for(const z of [-8,8]){ box(g,mats.structure,0.06,5.7,0.34,x,c+2.85,z); box(g,mats.structure,0.36,5.7,0.05,x,c+2.85,z-0.17); box(g,mats.structure,0.36,5.7,0.05,x,c+2.85,z+0.17); box(g,mats.stripe,0.4,0.9,0.4,x,c+0.45,z); block(x-0.22,z-0.22,x+0.22,z+0.22); }
+  pipeRun(g,mats.pipeRed,-17,17,c+4.3,-6,0.24,'HP GAS','#8a2a12');
+  pipeRun(g,mats.pipeGreen,-17,17,c+3.7,-4.8,0.17,'FIREWATER','#8a1212');
+  pipeRun(g,mats.steel,-17,17,c+4.6,4.5,0.2,'CRUDE','#4a3018');
+  pipeRun(g,mats.paint,-17,17,c+3.9,6,0.12,'INSTR AIR','#1d4f8f');
+  for(const x of [-10,-2,6,14]){ box(g,mats.structure,0.12,0.12,12.4,x,c+5.2,0); }
+  for(const [x,z] of [[-12,-6],[14,6]]){ cyl(g,mats.paint,1.1,3.2,x,c+1.3,z,0,0,Math.PI/2,22); ball(g,mats.paint,1.1,x-1.6,c+1.3,z).scale.set(0.45,1,1); ball(g,mats.paint,1.1,x+1.6,c+1.3,z).scale.set(0.45,1,1); for(const d of [-1,1]) box(g,mats.structure,0.3,0.6,1.8,x+d,c+0.3,z); cyl(g,mats.steel,0.18,1.8,x,c+3.2,z); valve(g,x,c+3.3,z,0.18); block(x-2.1,z-1.15,x+2.1,z+1.15); }
+  for(const [x,z] of [[-7,-11],[7,-11]]){ box(g,dark(),2,0.02,1.2,x,c+0.02,z+0.4); for(let i=0;i<9;i++) box(g,mats.steel,0.06,0.05,1.2,x-0.9+i*0.22,c+0.05,z+0.4); }
+  /* caged ladder */
+  for(const x of [8.6,9.2]) cyl(g,mats.yellow,0.035,6,x,c+3,-11.6); for(let y=0.3;y<6;y+=0.3) cyl(g,mats.yellow,0.018,0.6,8.9,c+y,-11.6,0,0,Math.PI/2,6);
+  for(let y=2.2;y<6;y+=0.75) mesh(g,torGeo(0.45,0.025,Math.PI),mats.yellow,8.9,c+y,-11.6,Math.PI/2);
+  for(const a of [-1,0,1]) cyl(g,mats.yellow,0.015,3.8,8.9+Math.sin(a)*0.45,c+4.1,-11.6+Math.cos(a)*0.45); block(8.4,-12,9.4,-11.3);
+  for(const [x,z] of [[-12,-7.7],[0,7.7],[12,-7.7]]){ box(g,flat(0x8a9298,0.45,0.6),0.5,0.6,0.16,x,c+1.9,z); ball(g,glow(0x22ff66,1.5),0.035,x,c+2.1,z+(z<0?0.09:-0.09)); }
+  controlPanel(g,-2.8,-11,0,1,1); controlPanel(g,4,8.6,Math.PI,1,2); controlPanel(g,17,-7,-Math.PI/2,1,3);
+  addSpec(1,'spots',{p:[-9,c+5.3,0],t:[-6,c,0],c:0xfff0d0,i:1}); addSpec(1,'spots',{p:[9,c+5.3,0],t:[7,c,0],c:0xd8ecff,i:1});
+  for(const x of [-9,9]) box(g,glow(0xfff2cc,2),0.9,0.08,0.22,x,c+5.4,0);
+  beacon(g,-17.4,2.6,-11.4,1,-17.4,-11.4);
+  stairFlight(g,-19,4,c,-4,12);
+  for(const z of [3,-3]) box(g,mats.plate,1.6,0.08,2,-18.8,(z>0?c:12)-0.05,z);
+  stairZone(g,1,-16.9,3,2,[-15,-3.2],-Math.PI/2,'UP to Main');
+  stairZone(g,1,13,11.2,0,[11.3,10.5],Math.PI/2,'DOWN to Landing');
+  mergeStatic(g);
+
+  /* ---- Main Deck ---- */
+  g=new THREE.Group(); levelGroups[2].add(g); buildLevel=2; const m=12;
+  /* control room */
+  box(g,mats.paint,6,3,3.6,12,m+1.5,-9.8); box(g,mats.structure,6.4,0.15,4,12,m+3.07,-9.8); block(9,-11.6,15,-8);
+  for(const x of [10,11.7,13.4]) { plane(g,panelMat(4),1.4,0.8,x,m+1.7,-7.98); box(g,dark(),1.5,0.07,0.05,x,m+2.13,-7.98); box(g,dark(),1.5,0.07,0.05,x,m+1.27,-7.98); }
+  plane(g,textMat(['CONTROL ROOM'],'#14202a','#ffffff',256,64,0.6),2,0.45,12,m+2.65,-7.97);
+  addSpec(2,'points',{p:[12,m+1.8,-7.2],c:0xbfe6ff,i:1,d:7});
+  /* process skid and manifold */
+  box(g,mats.stripe,6,0.16,3.2,-6,m+0.08,-9.8); block(-9.1,-11.5,-2.9,-8.1);
+  for(const x of [-8,-4.6]){ cyl(g,mats.paint,0.9,3,x,m+1.65,-10,0,0,0,20); ball(g,mats.paint,0.9,x,m+3.15,-10).scale.set(1,0.45,1); cyl(g,mats.steel,0.12,1,x,m+3.8,-10); }
+  pipeRun(g,mats.pipeRed,-8,9,m+3.2,-10.8,0.18,'EXPORT GAS','#8a2a12');
+  for(let i=0;i<3;i++){ const z=-10.8+i*0.75; pipeRun(g,i===1?mats.pipeGreen:mats.steel,0,7,m+0.9,z,0.15,i===2?'PRODUCTION':null,'#4a3018'); for(let x=1;x<7;x+=2) valve(g,x,m+0.9,z,0.15); }
+  for(const x of [0.2,6.8]) box(g,mats.structure,0.12,0.8,2.2,x,m+0.4,-10); block(0,-11.2,7,-9);
+  controlPanel(g,-13,-9,0,2,5); controlPanel(g,-9,5.5,Math.PI/2,2,6);
+  /* laydown area */
+  for(const x of [-13.7,-9.9]) box(g,mats.yellow,0.12,0.012,3,x,m+0.012,10.2);
+  for(let i=0;i<4;i++) cyl(g,mats.steel,0.2,3.4,-11.8,m+0.22+(i===3?0.34:0),9.6+(i===3?0.62:i*0.42),0,0,Math.PI/2);
+  box(g,flat(0x1f6f9f,0.7,0.3),1.8,1.3,1.4,1,m+0.65,10.6); block(-13.6,9.3,-10,11.2); block(0.1,9.9,1.9,11.3);
+  floodMast(g,-17,11,-9,4,2,0xfff0d0); floodMast(g,17,11,9,4,2,0xd8ecff); floodMast(g,17,-6,10,-1,2,0xfff0d0);
+  beacon(g,9.3,3.2,-8.2,2,9.3,-7.8); beacon(g,-17.4,2.3,-11.4,2,-17.4,-11.4); cyl(g,mats.structure,0.05,2.3,-17.4,m+1.15,-11.4);
+  stairZone(g,2,-16.9,-3,1,[-16.5,1.5],-Math.PI/2,'DOWN to Cellar');
+  mergeStatic(g);
+
+  /* ---- added depth and layering ---- */
+  { const g0=new THREE.Group(), g1=new THREE.Group(), g2=new THREE.Group();
+    levelGroups[0].add(g0); levelGroups[1].add(g1); levelGroups[2].add(g2);
+    buildStructure(S,g0,g1,g2); mergeStatic(g0); mergeStatic(g1); mergeStatic(g2); }
+  buildHorizon();
+
+  /* ---- distant cues: helideck and flare boom ---- */
+  g=new THREE.Group(); world.add(g);
+  cyl(g,mats.plate,8,0.5,30,17,-26,0,0,0,8); mesh(g,torGeo(5,0.18),mats.yellow,30,17.3,-26,Math.PI/2);
+  for(const dx of [-1.6,1.6]) box(g,white(),0.7,0.05,4.6,30+dx,17.3,-26); box(g,white(),2.6,0.05,0.7,30,17.3,-26);
+  for(const [x,z] of [[26,-30],[34,-30],[26,-22],[34,-22]]) strut(g,mats.structure,[x,-3,z],[x,16.8,z],0.35);
+  strut(g,mats.structure,[18,14,-20],[26,16.7,-26],0.4);
+  const a=[-18,12,-12], b=[-44,27,-32];
+  for(const o of [[0,0],[1.4,0],[0.7,1.2]]) strut(g,mats.pipeRed,[a[0]+o[0],a[1]+o[1],a[2]],[b[0]+o[0]*0.2,b[1]+o[1]*0.2,b[2]],0.12);
+  for(let i=0;i<10;i++){ const t=i/10, p=k=>a[k]+(b[k]-a[k])*t; strut(g,mats.steel,[p(0),p(1),p(2)],[p(0)+0.7,p(1)+1.2*(1-t),p(2)],0.05); strut(g,mats.steel,[p(0)+1.4*(1-t),p(1),p(2)],[p(0)+0.7,p(1)+1.2*(1-t),p(2)],0.05); }
+  mergeStatic(g);
+  const fm=new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  const flame=new THREE.Group(); flame.position.set(b[0],b[1]+1,b[2]); world.add(flame);
+  for(let i=0;i<3;i++){ const f=new THREE.Mesh(sphGeo(0.9-i*0.2),fm); f.position.y=i*1.1; f.scale.y=1.7; flame.add(f); }
+  animators.push(t=>{ flame.scale.set(1+Math.sin(t*13)*0.08,1+Math.sin(t*9)*0.18,1+Math.cos(t*11)*0.08); flame.rotation.z=-0.25+Math.sin(t*3)*0.08; });
+  mergeStatic(S);
+
+  /* ---- workers ---- */
+  WORKERS.forEach((w,i)=>{
+    const wg=makeWorker(w,i); wg.position.set(w.pos[0],LEVELS[w.level].y,w.pos[1]); levelGroups[w.level].add(wg);
+    contact(wg,0,0,0.42,0.42);
+    addInteract(wg,w.level,0,1,0,0.9,2,0.9,{type:'npc',id:i,title:w.name+', '+w.role});
+    block(w.pos[0]-0.3,w.pos[1]-0.3,w.pos[0]+0.3,w.pos[1]+0.3,w.level);
+    npcs.push({g:wg,def:w,phase:i*1.7,up:wg.userData.parts.up,hd:wg.userData.parts.hd});
+  });
+  world.updateMatrixWorld(true);
+  applyGraphics();
+}
+
+/* ============================================================
+   OCEAN AND SKY  (kept for the whole session)
+   Gerstner waves in a vertex shader. Decorative only: never used for
+   collision, movement or audit results.
+   ============================================================ */
+let ocean=null, oceanNormal, oceanQuality='';
+const HAZE=0xc3d6dc, HAZE_DENSITY=0.0052;
+const oceanUniforms={uTime:{value:0},uRipple:{value:null},uSun:{value:SUN_DIR},uFog:{value:new THREE.Color(HAZE)},uFogDensity:{value:HAZE_DENSITY},uFoam:{value:[]}};
+for(const x of [-16,-5.5,5.5,16]) for(const z of [-10,6.5]) oceanUniforms.uFoam.value.push(new THREE.Vector3(x,z,0.45));
+for(let x=-14;x<=14;x+=4) oceanUniforms.uFoam.value.push(new THREE.Vector3(x,19.55,0.5));
+const OCEAN_VS=`
+uniform float uTime; varying vec3 vW; varying vec3 vN; varying float vH;
+void wave(vec2 d, float A, float L, vec2 p, inout vec3 o, inout vec3 n){
+  d=normalize(d); float k=6.28318/L, f=k*dot(d,p)-sqrt(9.8*k)*uTime, s=sin(f), c=cos(f);
+  o.x+=d.x*A*0.8*c; o.z+=d.y*A*0.8*c; o.y+=A*s;
+  n.x-=d.x*k*A*c; n.z-=d.y*k*A*c; n.y-=0.8*k*A*s;
+}
+void main(){
+  vec4 w=modelMatrix*vec4(position,1.0); vec2 p=w.xz; vec3 o=vec3(0.0), n=vec3(0.0,1.0,0.0);
+  wave(vec2(1.0,0.35),0.15,17.0,p,o,n); wave(vec2(0.4,1.0),0.09,10.5,p,o,n);
+  #if WAVES>2
+  wave(vec2(-0.5,0.9),0.05,6.4,p,o,n); wave(vec2(0.9,-0.7),0.03,4.4,p,o,n);
+  #endif
+  w.xyz+=o; vW=w.xyz; vH=o.y; vN=n; gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+const OCEAN_FS=`
+uniform sampler2D uRipple; uniform vec3 uSun, uFog; uniform float uFogDensity, uTime; uniform vec3 uFoam[16];
+varying vec3 vW; varying vec3 vN; varying float vH;
+void main(){
+  vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
+  vec2 r1=texture2D(uRipple, vW.xz*0.085+vec2(uTime*0.018,uTime*0.026)).xy*2.0-1.0;
+  #ifdef DETAIL
+  r1+=texture2D(uRipple, vW.xz*0.23-vec2(uTime*0.031,uTime*0.012)).xy*2.0-1.0;
+  #endif
+  float fade=1.0/(1.0+dist*0.015);
+  vec3 N=normalize(normalize(vN)+vec3(r1.x,0.0,r1.y)*0.22*fade);
+  float ndv=max(dot(N,V),0.0), F=0.02+0.98*pow(1.0-ndv,5.0);
+  vec3 R=reflect(-V,N); R.y=abs(R.y);
+  vec3 sky=mix(vec3(0.62,0.73,0.77),vec3(0.07,0.22,0.46),pow(R.y,0.55));
+  vec3 body=mix(vec3(0.004,0.040,0.062),vec3(0.012,0.130,0.130),clamp(vH*2.2+0.45+(1.0-ndv)*0.2,0.0,1.0));
+  vec3 col=mix(body,sky,F);
+  col+=vec3(1.0,0.9,0.7)*pow(max(dot(R,uSun),0.0),220.0)*2.2;
+  float foam=0.0;
+  for(int i=0;i<16;i++){ vec2 d=vW.xz-uFoam[i].xy; float l=length(d)-uFoam[i].z;
+    foam=max(foam,(1.0-smoothstep(0.0,1.1,l))*(0.55+0.45*sin(l*9.0-uTime*2.6+d.x*3.0))); }
+  foam*=0.6+r1.x*0.8;
+  col=mix(col,vec3(0.55,0.66,0.68),clamp(foam,0.0,0.85));
+  gl_FragColor=vec4(col,1.0);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,uFog,1.0-exp(-uFogDensity*uFogDensity*dist*dist));
+}`;
+function setOceanQuality(q){
+  if(!oceanNormal||q===oceanQuality) return; oceanQuality=q;
+  if(ocean){ scene.remove(ocean); ocean.geometry.dispose(); ocean.material.dispose(); }
+  const n=q==='low'?56:(q==='medium'?104:168), geo=new THREE.PlaneGeometry(2,2,n,n), a=geo.attributes.position;
+  for(let i=0;i<a.count;i++){ const u=a.getX(i), v=a.getY(i); a.setXY(i,u*Math.abs(u)*420,v*Math.abs(v)*420); } /* dense near the platform */
+  geo.rotateX(-Math.PI/2);
+  const defines={WAVES:q==='low'?2:4}; if(q!=='low') defines.DETAIL=1;
+  ocean=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:oceanUniforms,vertexShader:OCEAN_VS,fragmentShader:OCEAN_FS,defines}));
+  ocean.position.y=-2.6; ocean.frustumCulled=false; scene.add(ocean);
+}
+function makeSkyOcean(){
+  const [c,x]=cv(1024,512), g=x.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#2f6fb5'); g.addColorStop(0.36,'#8fc1e3'); g.addColorStop(0.49,'#cfe0e4'); g.addColorStop(0.505,'#b9ced5'); g.addColorStop(0.55,'#4a7783'); g.addColorStop(1,'#0f2f38');
+  x.fillStyle=g; x.fillRect(0,0,1024,512);
+  const r=mulberry32(3); for(let i=0;i<120;i++) blob(x,r()*1024,110+r()*120,15+r()*50,'rgba(255,255,255,.16)');
+  const u=(Math.atan2(SUN_DIR.z,SUN_DIR.x)/(2*Math.PI)+0.5)*1024, v=(0.5-Math.asin(SUN_DIR.y)/Math.PI)*512;
+  blob(x,u,v,70,'rgba(255,245,210,.95)');
+  const sky=new THREE.CanvasTexture(c); sky.mapping=THREE.EquirectangularReflectionMapping; sky.encoding=THREE.sRGBEncoding;
+  scene.background=sky;
+  const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromEquirectangular(sky).texture; pm.dispose();
+  /* tileable ripple normal map */
+  const [nc,nx]=cv(256), img=nx.createImageData(256,256), T=Math.PI*2/256;
+  const H=(i,j)=>Math.sin((i*3+j)*T)+0.6*Math.sin((j*5-i*2)*T)+0.35*Math.sin((i*9+j*7)*T)+0.2*Math.sin((i*17-j*13)*T);
+  for(let j=0;j<256;j++) for(let i=0;i<256;i++){ const dx=H(i+1,j)-H(i-1,j), dy=H(i,j+1)-H(i,j-1), k=(j*256+i)*4, l=Math.hypot(dx*4,dy*4,1); img.data[k]=128-dx*4/l*127; img.data[k+1]=128+dy*4/l*127; img.data[k+2]=128+127/l; img.data[k+3]=255; }
+  nx.putImageData(img,0,0);
+  oceanNormal=new THREE.CanvasTexture(nc); oceanNormal.wrapS=oceanNormal.wrapT=THREE.RepeatWrapping;
+  oceanUniforms.uRipple.value=oceanNormal;
+  setOceanQuality(settings.preset);
+}
+
+/* ============================================================
+   GRAPHICS SETTINGS
+   ============================================================ */
+const PRESETS={ low:{shadows:false,dpr:0.75,lights:true,fog:true}, medium:{shadows:true,dpr:1,lights:true,fog:true}, high:{shadows:true,dpr:1.5,lights:true,fog:true} };
+const settings=Object.assign({preset:isTouch?'low':'high',controls:'auto',sens:1}, PRESETS[isTouch?'low':'high']);
+try{ const v=+localStorage.getItem('osa_sens'); if(v>=0.4&&v<=2.5) settings.sens=v; }catch(e){}
+function setSens(v){ settings.sens=v; try{ localStorage.setItem('osa_sens',v); }catch(e){} }
+const touchMode=()=>settings.controls==='touch'||(settings.controls==='auto'&&isTouch);
+let level=0, paused=false;
+function applyLevelLights(){
+  const L=lightSpecs[level]; if(!L) return;
+  const p=settings.preset, nS=p==='low'?0:(p==='medium'?2:3), nP=p==='low'?3:(p==='medium'?4:6);
+  spots.forEach((l,i)=>{ const s=L.spots[i]; l.visible=i<nS; if(s){ l.position.set(...s.p); l.target.position.set(...s.t); l.color.setHex(s.c); l.intensity=settings.lights?s.i:0; } else l.intensity=0; });
+  const sorted=L.points.slice().sort((a,b)=>Math.hypot(a.p[0]-pos.x,a.p[2]-pos.z)-Math.hypot(b.p[0]-pos.x,b.p[2]-pos.z));
+  points.forEach((l,i)=>{ const s=sorted[i]; l.visible=i<nP; l.userData.spec=s; if(s){ l.position.set(...s.p); l.color.setHex(s.c); l.distance=s.d; l.intensity=settings.lights?s.i:0; } else l.intensity=0; });
+}
+function applyGraphics(){
+  renderer.setPixelRatio(settings.dpr); renderer.setSize(innerWidth,innerHeight,false);
+  camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?82:70; camera.updateProjectionMatrix();
+  const size=settings.preset==='high'?2048:1024;
+  const half=settings.preset==='high'?22:18, sc=sun.shadow.camera; sc.left=sc.bottom=-half; sc.right=sc.top=half; sc.updateProjectionMatrix();
+  if(sun.shadow.mapSize.width!==size){ sun.shadow.mapSize.set(size,size); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } }
+  renderer.shadowMap.enabled=settings.shadows; sun.castShadow=settings.shadows;
+  spots[0].castShadow=settings.shadows&&settings.preset==='high'; spots[0].shadow.mapSize.set(1024,1024); spots[0].shadow.bias=-0.0005;
+  scene.fog=settings.fog?new THREE.FogExp2(HAZE,HAZE_DENSITY):null;
+  oceanUniforms.uFogDensity.value=settings.fog?HAZE_DENSITY:0;
+  setOceanQuality(settings.preset);
+  Object.values(mats).forEach(m=>{
+    if(m.userData&&m.userData.bump!==undefined) m.bumpMap=settings.preset==='low'?null:m.userData.bump;
+    if(m.userData&&m.userData.glow!==undefined) m.emissiveIntensity=settings.lights?m.userData.glow:0.12;
+    m.needsUpdate=true;
+  });
+  if(ocean) ocean.material.needsUpdate=true;
+  camera.updateMatrixWorld();
+  applyLevelLights(); updateTouchUI();
+  if(world) renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?82:70; camera.updateProjectionMatrix(); });
+
+/* ============================================================
+   PLAYER, INPUT, POINTER LOCK
+   ============================================================ */
+const pos={x:9,z:9}; let yaw=0.8, pitch=-0.08;
+const keys={}; let joy={x:0,y:0}, running=false, focus=null, torchOn=false, wantLock=false;
+const uiOpen=()=>!$('modal').classList.contains('hide')||!$('phone').classList.contains('hide');
+const locked=()=>document.pointerLockElement===canvas;
+function lockPointer(){
+  if(touchMode()||!canvas.requestPointerLock) return;
+  try{ const p=canvas.requestPointerLock(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+}
+function releaseInput(){ for(const k in keys) keys[k]=false; drag=null; resetStick(); }
+function pauseInput(){ releaseInput(); if(locked()){ wantLock=true; document.exitPointerLock(); } }
+function resumeInput(){ if(!uiOpen()&&wantLock){ wantLock=false; lockPointer(); } updateTouchUI(); updateHint(); }
+function look(dx,dy,s){ s*=settings.sens; yaw-=dx*s; pitch=Math.max(-1.45,Math.min(1.35,pitch-dy*s)); }
+let drag=null, lastClose=0;
+canvas.addEventListener('pointerdown',e=>{
+  if(!running||uiOpen()) return;
+  if(locked()){ if(e.button===0) interact(); return; }
+  if(drag) return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,touch:e.pointerType==='touch'};
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8) drag.moved=true;
+  look(e.clientX-drag.x,e.clientY-drag.y,drag.touch?0.0055:0.004); drag.x=e.clientX; drag.y=e.clientY;
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id) return;
+  const d=drag; drag=null;
+  if(e.type==='pointercancel'||d.moved||performance.now()-d.t>500||uiOpen()) return;
+  const hit=pick((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+  if(hit) use(hit); else if(!d.touch) lockPointer();
+}
+canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+document.addEventListener('mousemove',e=>{ if(locked()&&!uiOpen()) look(e.movementX,e.movementY,0.0022); });
+document.addEventListener('pointerlockchange',()=>{ if(!locked()) releaseInput(); updateHint(); });
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+  if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)){ if(e.key==='Escape') e.target.blur(); return; }
+  if(!running) return;
+  if(e.code==='KeyP'){ e.preventDefault(); togglePhone(); return; }
+  if(e.code==='Escape'){ if(!$('phone').classList.contains('hide')) togglePhone(); else if(uiOpen()&&!ended) closeModal(); return; }
+  if(uiOpen()) return;
+  keys[e.code]=true;
+  if(e.code==='KeyE'&&!e.repeat) interact();
+  if(e.code==='KeyF'&&!e.repeat) toggleTorch();
+  if(e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+addEventListener('blur',releaseInput);
+function toggleTorch(){ torchOn=!torchOn; torch.intensity=torchOn?1.8:0; $('tTorch').classList.toggle('on',torchOn); toast(torchOn?'Headlamp on':'Headlamp off',900); }
+/* movement stick: appears under the thumb anywhere in the lower-left zone */
+let joyId=null, joyStart=null;
+const joyEl=$('joy'), joyZone=$('joyZone');
+function resetStick(){ joyId=null; joy.x=joy.y=0; $('knob').style.transform=''; joyEl.style.left=joyEl.style.top=joyEl.style.bottom=''; }
+function joyMove(e){
+  let x=(e.clientX-joyStart.x)/48, y=(e.clientY-joyStart.y)/48;
+  const l=Math.hypot(x,y); if(l>1){ x/=l; y/=l; }
+  if(l<0.12){ x=y=0; }
+  joy.x=x; joy.y=y; $('knob').style.transform='translate('+x*40+'px,'+y*40+'px)';
+}
+joyZone.addEventListener('pointerdown',e=>{
+  e.preventDefault(); if(joyId!==null) return;
+  joyId=e.pointerId; joyStart={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+  joyEl.style.left=(e.clientX-60)+'px'; joyEl.style.top=(e.clientY-60)+'px'; joyEl.style.bottom='auto';
+  try{ joyZone.setPointerCapture(e.pointerId); }catch(_){}
+});
+joyZone.addEventListener('pointermove',e=>{ if(e.pointerId!==joyId) return; if(Math.hypot(e.clientX-joyStart.x,e.clientY-joyStart.y)>8) joyStart.moved=true; joyMove(e); });
+function joyEnd(e){
+  if(e.pointerId!==joyId) return;
+  const tap=e.type==='pointerup'&&!joyStart.moved&&performance.now()-joyStart.t<400; resetStick();
+  if(tap&&!uiOpen()){ const hit=pick((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1); if(hit) use(hit); }
+}
+joyZone.addEventListener('pointerup',joyEnd); joyZone.addEventListener('pointercancel',joyEnd);
+/* act on press, so buttons work while the other thumb is on the stick */
+const press=(id,fn)=>{ $(id).addEventListener('pointerdown',e=>{ e.preventDefault(); fn(); }); $(id).addEventListener('click',e=>{ if(e.detail===0) fn(); }); };
+press('tUse',()=>{ if(performance.now()-lastClose>350) interact(); });
+press('tTorch',toggleTorch);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+function updateTouchUI(){ $('touch').classList.toggle('hide',!(running&&touchMode()&&!uiOpen())); }
+function updateHint(){
+  $('hint').textContent = touchMode()?'' : locked()?'WASD move · Mouse look · E / Click inspect · F headlamp · P phone · Esc free cursor'
+    : 'Click to capture mouse, or drag to look · WASD move · E inspect · F headlamp · P phone';
+}
+
+/* ---------- interaction ---------- */
+const ray=new THREE.Raycaster();
+function pick(nx,ny){
+  ray.setFromCamera({x:nx,y:ny},camera); ray.far=5;
+  const hit=ray.intersectObjects(interactables.filter(o=>o.userData.level===level),false)[0];
+  return hit?hit.object:null;
+}
+const tmp=new THREE.Vector3(), fwd=new THREE.Vector3();
+function findFocus(){
+  let o=pick(0,0); if(o) return o;
+  /* forgiving fallback: nearest item roughly in front */
+  camera.getWorldDirection(fwd); let best=null, bd=0.86;
+  for(const it of interactables){ if(it.userData.level!==level) continue; it.getWorldPosition(tmp).sub(camera.position); const d=tmp.length(); if(d>3) continue; const dot=tmp.normalize().dot(fwd); if(dot>bd){ bd=dot; best=it; } }
+  return best;
+}
+function use(o){
+  const u=o.userData;
+  if(u.type==='hazard') openHazard(u.id);
+  else if(u.type==='npc') openStep7(u.id);
+  else if(u.type==='stair') goLevel(u.to,u.dest,u.yaw);
+}
+function interact(){ if(!running||uiOpen()) return; const o=findFocus(); if(o) use(o); else toast('Nothing to inspect here. Move closer and look at an item.',1200); }
+const SPAWN=[[[9,9],2.4],[[10,7],1.2],[[-12,3],-1.4]];
+function goLevel(l,dest,y){
+  level=l; const s=SPAWN[l]; pos.x=(dest||s[0])[0]; pos.z=(dest||s[0])[1]; yaw=y===undefined?s[1]:y; pitch=-0.08;
+  applyLevelLights(); renderHUD(); toast(LEVELS[l].name,1200);
+}
+function move(dt){
+  let f=0,s=0;
+  if(keys.KeyW||keys.ArrowUp) f+=1; if(keys.KeyS||keys.ArrowDown) f-=1;
+  if(keys.KeyD||keys.ArrowRight) s+=1; if(keys.KeyA||keys.ArrowLeft) s-=1;
+  f-=joy.y; s+=joy.x;
+  const l=Math.hypot(f,s); if(l>1){ f/=l; s/=l; }
+  if(!l) return;
+  const sp=(keys.ShiftLeft?6:3.8)*dt, sin=Math.sin(yaw), cos=Math.cos(yaw);
+  let x=pos.x+(-sin*f+cos*s)*sp, z=pos.z+(-cos*f-sin*s)*sp;
+  const L=LEVELS[level], R=0.32;
+  x=Math.max(L.x0+R,Math.min(L.x1-R,x)); z=Math.max(L.z0+R,Math.min(L.z1-R,z));
+  for(const [x0,z0,x1,z1] of colliders[level]){
+    if(x>x0-R&&x<x1+R&&z>z0-R&&z<z1+R){
+      const o=[x-(x0-R), (x1+R)-x, z-(z0-R), (z1+R)-z], m=Math.min(...o);
+      if(m===o[0]) x=x0-R; else if(m===o[1]) x=x1+R; else if(m===o[2]) z=z0-R; else z=z1+R;
+    }
+  }
+  pos.x=Math.max(L.x0+R,Math.min(L.x1-R,x)); pos.z=Math.max(L.z0+R,Math.min(L.z1-R,z));
+}
+
+/* ============================================================
+   HUD, TOAST, MODALS
+   ============================================================ */
+let toastT=0;
+function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0,ms||2200); }
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const logged=()=>[...audit.active].filter(id=>audit.findings[id]&&audit.findings[id].flagged).length;
+const assured=()=>Object.values(audit.step7).filter(s=>s.passed).length;
+function renderHUD(){
+  $('statText').innerHTML='<b>'+LEVELS[level].name+'</b> · Audit '+audit.id+'<br>Hazards <b>'+logged()+' / '+audit.active.size+'</b> · Step 7 <b>'+assured()+' / '+WORKERS.length+'</b><br>Score <b>'+audit.score+'</b> · Time <b id="clock">'+fmt(audit.time)+'</b>';
+  [...$('levels').children].forEach((b,i)=>b.classList.toggle('on',i===level));
+}
+LEVELS.forEach((L,i)=>{ const b=document.createElement('button'); b.textContent=L.name; b.onclick=()=>{ b.blur(); if(!uiOpen()&&i!==level) goLevel(i); }; $('levels').appendChild(b); });
+function openModal(html){
+  pauseInput(); $('mCard').innerHTML=html; $('modal').classList.remove('hide'); $('mCard').scrollTop=0; updateTouchUI();
+}
+function closeModal(){ $('modal').classList.add('hide'); paused=false; lastClose=performance.now(); if(audit) audit.open=null; resumeInput(); renderHUD(); if(audit&&audit.aarPending){ audit.aarPending=false; checkComplete(); } }
+
+/* ---------- pause / settings ---------- */
+function openPause(){
+  if(!running||ended||uiOpen()) return;
+  paused=true;
+  const opt=(list,v)=>list.map(([k,n])=>'<option value="'+k+'"'+(String(v)===k?' selected':'')+'>'+n+'</option>').join('');
+  openModal('<h2>Paused</h2><p class="sub">The audit clock is stopped.</p>'+
+    '<div class="set"><span>Look sensitivity <b id="sensV">'+settings.sens.toFixed(1)+'x</b></span><input type="range" id="pSens" min="0.4" max="2.5" step="0.1" value="'+settings.sens+'"></div>'+
+    '<div class="set"><span>Quality</span><select id="pQ">'+opt([['low','Low (Mobile)'],['medium','Medium'],['high','High (Laptop)']],settings.preset)+'</select></div>'+
+    '<div class="set"><span>Controls</span><select id="pC">'+opt([['auto','Auto'],['desktop','Desktop'],['touch','Touch']],settings.controls)+'</select></div>'+
+    '<p class="sub">Desktop: WASD move, mouse or drag to look, E inspect, F headlamp, P phone, Shift run.<br>Touch: left thumb moves, drag the right side to look, buttons on the right.</p>'+SLOGAN+
+    '<div class="row"><button class="pri" id="mClose">Resume</button></div>');
+  $('mClose').onclick=closeModal;
+  $('pSens').oninput=e=>{ setSens(+e.target.value); $('sensV').textContent=(+e.target.value).toFixed(1)+'x'; };
+  $('pQ').onchange=e=>{ settings.preset=e.target.value; Object.assign(settings,PRESETS[e.target.value]); applyGraphics(); };
+  $('pC').onchange=e=>{ settings.controls=e.target.value; wantLock=false; applyGraphics(); updateHint(); };
+}
+$('pauseBtn').onclick=()=>{ $('pauseBtn').blur(); openPause(); };
+
+/* ---------- hazard inspection ---------- */
+function openHazard(id){
+  const h=HAZARDS.find(x=>x.id===id), bad=audit.active.has(id), f=audit.findings[id];
+  audit.open=id; audit.last=id;
+  const head='<h2>'+h.title+'</h2><div class="sub">'+LEVELS[h.level].name+' · SHENA category: '+h.cat+'</div><h3>Observation</h3><p>'+(bad?h.bad:h.good)+'</p>';
+  const extra='<div class="row"><button id="mPhoto">Attach photo</button><button id="mNoteBtn">Add note</button><span class="sub" id="mCount">'+photoCount(id)+'</span></div><div id="mNoteBox" class="hide"><textarea id="mNote" rows="3" placeholder="Observation or coaching remark"></textarea><button id="mNoteSave">Save note</button></div>';
+  if(f){
+    openModal(head+'<h3>Already recorded</h3><p>'+esc(f.choice)+'</p>'+extra+'<div class="row"><button class="pri" id="mClose">Back to deck</button></div>');
+  } else {
+    if(!h._order) h._order=shuffle([0,1,2],audit.rng);
+    const opts=h._order.map(i=>h.actions[i]).concat(NOACTION);
+    openModal(head+'<h3>Corrective action</h3>'+opts.map(o=>'<label class="opt"><input type="radio" name="act" value="'+esc(o)+'">'+o+'</label>').join('')+extra+
+      '<div class="row"><button class="pri" id="mLog">Record decision</button><button id="mClose">Cancel</button></div>');
+    $('mLog').onclick=()=>{
+      const sel=document.querySelector('input[name=act]:checked');
+      if(!sel){ toast('Select a corrective action first.'); return; }
+      recordFinding(h,sel.value);
+    };
+  }
+  $('mClose').onclick=closeModal;
+  $('mPhoto').onclick=()=>{ takePhoto(id); $('mCount').textContent=photoCount(id); };
+  $('mNoteBtn').onclick=()=>$('mNoteBox').classList.toggle('hide');
+  $('mNoteSave').onclick=()=>{ if(addNote($('mNote').value,h.title)){ $('mNote').value=''; toast('Note saved'); } };
+}
+function photoCount(id){ const n=audit.photos.filter(p=>p.hazard===id).length; return n?n+' photo(s) attached':''; }
+function recordFinding(h,choice){
+  const bad=audit.active.has(h.id), flagged=choice!==NOACTION, correct=bad?choice===h.actions[0]:!flagged;
+  audit.findings[h.id]={choice,flagged,correct,bad};
+  let msg;
+  if(bad&&flagged){ const pts=100+(correct?50:0)+(audit.photos.some(p=>p.hazard===h.id)?10:0); audit.findings[h.id].bonus=audit.photos.some(p=>p.hazard===h.id); audit.score+=pts; msg=(correct?'Finding logged with the right action. +':'Hazard logged, but check your corrective action. +')+pts; }
+  else if(!bad&&flagged){ audit.falsePos++; audit.score-=50; msg='False positive: this item was compliant. -50'; }
+  else if(!bad) msg='Recorded as compliant.';
+  else msg='Recorded as compliant.';
+  closeModal(); toast(msg,2600); markInspected(h.id); checkComplete();
+}
+function markInspected(id){
+  const it=interactables.find(o=>o.userData.id===id&&o.userData.type==='hazard'); if(!it) return;
+  const m=new THREE.Mesh(sphGeo(0.07),glow(0x35b6ff,1.5)); m.position.copy(it.position); m.position.y+=Math.min(HITBOX[id][1]/2+0.25,1.4); it.parent.add(m);
+}
+function checkComplete(){ if(Object.keys(audit.findings).length===HAZARDS.length&&assured()===WORKERS.length) setTimeout(showDebrief,1800); }
+
+/* ---------- Assist & Assure Step 7 Safe Work Process ---------- */
+function openStep7(i){
+  const w=WORKERS[i], st=audit.step7[i]||(audit.step7[i]={passed:false,tries:0});
+  const gaps=audit.gaps[i];
+  if(st.passed){ openModal('<h2>'+w.name+', '+w.role+'</h2><p class="good">Step 7 Safe Work Process assured. '+(gaps.size?'No-Go called, gaps coached and returned to Step 1 (Plan).':'No gaps found. Go.')+'</p>'+SLOGAN+'<div class="row"><button class="pri" id="mClose">Back</button><button id="mAar">After Action Review</button></div>'); $('mClose').onclick=closeModal; $('mAar').onclick=()=>openAAR(i); return; }
+  const q=w.start, opts=shuffle(q.slice(1),audit.rng);
+  const radio=(name,value,label)=>'<label class="opt"><input type="radio" name="'+name+'" value="'+esc(value)+'">'+label+'</label>';
+  openModal('<h2>Assist &amp; Assure · Step 7 Safe Work Process</h2><div class="sub">'+w.name+', '+w.role+' · '+LEVELS[w.level].name+' · Task: '+w.task+(st.tries?' · re-verification '+st.tries:'')+'</div>'+
+    '<p style="margin-top:8px">A structured safety conversation across preparation, planning, job execution and post-task reflection. Listen to each answer and judge it.</p>'+STEP_STRIP+
+    CHECKS.map((c,k)=>'<h3>Step '+(k+1)+' · '+c+'</h3><div class="ex">'+CHECK_EX[k]+'</div><p>\u201C'+w.checks[k][gaps.has(k)?1:0]+'\u201D</p><div class="row" style="margin-top:4px">'+radio('c'+k,'ok','Confirmed')+radio('c'+k,'gap','Gap, coach')+'</div>').join('')+
+    '<h3>Decision point · Go or No-Go?</h3>'+radio('go','go','GO: proceed to Step 7, Start Work')+radio('go','nogo','NO-GO: return to Step 1, Plan')+
+    '<h3>Step 7 · Start Work</h3><p>'+q[0]+'</p>'+opts.map(o=>radio('q0',o,o)).join('')+
+    '<div class="row"><button class="pri" id="mVerify">Verify</button><button id="mClose">Cancel</button></div>');
+  $('mClose').onclick=closeModal;
+  $('mVerify').onclick=()=>{
+    const val=n=>{ const e=document.querySelector('input[name='+n+']:checked'); return e?e.value:null; };
+    const c=CHECKS.map((_,k)=>val('c'+k)), go=val('go'), a=val('q0');
+    if(c.includes(null)||go===null||a===null){ toast('Answer all six steps, Go / No-Go and the Start Work question.'); return; }
+    const wrong=CHECKS.map((n,k)=>c[k]!==(gaps.has(k)?'gap':'ok')?'Step '+(k+1)+' '+n:null).filter(Boolean);
+    if(go!==(gaps.size?'nogo':'go')) wrong.push('Go / No-Go decision');
+    if(a!==q[1]) wrong.push('Step 7 Start Work: '+q[0]);
+    audit.s7total+=CHECKS.length+2; audit.s7right+=CHECKS.length+2-wrong.length; st.tries++;
+    if(!wrong.length){
+      st.passed=true; const pts=st.tries===1?100:50; audit.score+=pts;
+      if(gaps.size) addNote('No-Go for '+w.name+' ('+w.task+'). Coached on: '+[...gaps].sort().map(k=>'Step '+(k+1)+' '+CHECKS[k]).join(', ')+'. Return to Step 1 (Plan) and close out before Start Work.',LEVELS[w.level].name);
+      renderHUD(); toast('Step 7 assured: '+w.name+'. +'+pts); openAAR(i);
+    } else {
+      const note='Step 7 not yet verified for '+w.name+'. Revisit: '+wrong.join('; ');
+      addNote(note,LEVELS[w.level].name);
+      openModal('<h2 class="bad">Not yet verified</h2><p>'+esc(note)+'</p><p class="sub">A coaching note was added to your phone. You can re-verify now or later.</p>'+SLOGAN+'<div class="row"><button class="pri" id="mRetry">Re-verify</button><button id="mClose">Back to deck</button></div>');
+      $('mRetry').onclick=()=>openStep7(i); $('mClose').onclick=closeModal; renderHUD();
+    }
+  };
+}
+/* After Action Review: reflection only, never scored (work is still ongoing) */
+function openAAR(i){
+  const w=WORKERS[i], q=w.aar, opts=shuffle(q.slice(1),audit.rng), gaps=audit.gaps[i];
+  openModal('<h2>After Action Review</h2><div class="sub">'+w.name+' · '+w.task+' · not scored</div>'+
+    '<p class="good" style="margin-top:8px">'+(gaps.size?'Correct No-Go. The team goes back to Step 1 (Plan), closes the gaps, repeats the checks and only then starts work.':'Correct Go. The team starts work at Step 7.')+'</p>'+
+    '<h3>Looking ahead to when the work is done</h3><p>'+q[0]+'</p>'+opts.map(o=>'<label class="opt"><input type="radio" name="aar" value="'+esc(o)+'">'+o+'</label>').join('')+
+    '<p id="aarFb" class="sub"></p><textarea id="aarNote" rows="2" placeholder="Optional: learning, improvement or change for next time"></textarea>'+SLOGAN+
+    '<div class="row"><button class="pri" id="mClose">Finish conversation</button></div>');
+  audit.aarPending=true;
+  document.querySelectorAll('input[name=aar]').forEach(e=>e.onchange=()=>{ const ok=e.value===q[1]; const f=$('aarFb'); f.className=ok?'good':'bad'; f.textContent=ok?'Yes. Capture learnings, improvements and changes for next time.':'Not quite. Better: '+q[1]+'.'; });
+  $('mClose').onclick=()=>{ addNote($('aarNote').value,'After Action Review: '+w.name); closeModal(); };
+}
+
+/* ============================================================
+   EX-RATED PHONE
+   ============================================================ */
+let tab='cam', noteDraft='', noteTag='';
+function togglePhone(){
+  const el=$('phone');
+  if(!el.classList.contains('hide')){ el.classList.add('hide'); resumeInput(); return; }
+  if(!running||ended) return;
+  pauseInput(); el.classList.remove('hide'); updateTouchUI(); renderPhone();
+}
+$('phoneBtn').onclick=()=>{ $('phoneBtn').blur(); togglePhone(); };
+$('pClose').onclick=togglePhone;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderPhone(); });
+function takePhoto(hazardId){
+  renderer.render(scene,camera);
+  const full=renderer.domElement.toDataURL('image/jpeg',0.6), lv=level;
+  const id=hazardId||audit.open||audit.last||null;
+  const p={src:full,hazard:id,level:lv,time:fmt(audit.time)}; audit.photos.push(p);
+  if(audit.photos.length>24) audit.photos.shift();
+  const f=id&&audit.findings[id]; if(f&&f.flagged&&f.bad&&!f.bonus){ f.bonus=true; audit.score+=10; renderHUD(); }
+  /* compress for the gallery */
+  const img=new Image(); img.onload=()=>{ const w=Math.min(480,img.width), h=Math.round(img.height*w/img.width), [c,x]=cv(w,h); x.drawImage(img,0,0,w,h); p.src=c.toDataURL('image/jpeg',0.6); if(!$('phone').classList.contains('hide')&&tab==='cam') renderPhone(); }; img.src=full;
+  toast('Photo captured'+(id?' for '+HAZARDS.find(h=>h.id===id).title:''),1500);
+}
+const photoHTML=()=>'<div class="gal">'+audit.photos.map(p=>'<figure><img src="'+p.src+'" alt="Evidence"><figcaption>'+(p.hazard?HAZARDS.find(h=>h.id===p.hazard).title:'General')+' · '+LEVELS[p.level].name+' · '+p.time+'</figcaption></figure>').join('')+'</div>';
+function addNote(text,tag){ text=(text||'').trim(); if(!text) return false; audit.notes.push({text,tag,time:fmt(audit.time)}); return true; }
+const notesHTML=del=>audit.notes.map((n,i)=>'<div class="note"><div class="sub">'+esc(n.tag)+' · '+n.time+(del?' · <a href="#" data-del="'+i+'" style="color:var(--y)">delete</a>':'')+'</div>'+esc(n.text)+'</div>').join('')||'<p class="sub">No notes yet.</p>';
+function renderPhone(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const B=$('pBody');
+  if(tab==='cam'){
+    const t=audit.open||audit.last;
+    B.innerHTML='<button class="pri" id="snap" style="width:100%">Capture hazard evidence</button><p class="sub">Attaches to: '+(t?HAZARDS.find(h=>h.id===t).title:'general observation (inspect an item first to link it)')+'</p>'+(audit.photos.length?photoHTML():'<p class="sub">No photos yet.</p>');
+    $('snap').onclick=()=>{ takePhoto(); renderPhone(); };
+  } else if(tab==='notes'){
+    const tags=LEVELS.map(l=>l.name).concat(Object.keys(audit.findings).map(id=>HAZARDS.find(h=>h.id===id).title));
+    B.innerHTML='<select id="nTag">'+tags.map(t=>'<option>'+t+'</option>').join('')+'</select><textarea id="nText" rows="4" placeholder="Observation, coaching feedback or site remark" style="margin:6px 0"></textarea><button class="pri" id="nAdd">Save note</button>'+notesHTML(true);
+    $('nTag').value=tags.includes(noteTag)?noteTag:LEVELS[level].name; $('nText').value=noteDraft;
+    $('nTag').onchange=e=>noteTag=e.target.value; $('nText').oninput=e=>noteDraft=e.target.value;
+    $('nAdd').onclick=()=>{ if(addNote($('nText').value,$('nTag').value)){ noteDraft=''; renderPhone(); } };
+    B.querySelectorAll('[data-del]').forEach(a=>a.onclick=e=>{ e.preventDefault(); audit.notes.splice(+a.dataset.del,1); renderPhone(); });
+  } else {
+    const sel=(id,label,opts,v)=>'<div class="set"><span>'+label+'</span><select id="'+id+'">'+opts.map(([k,n])=>'<option value="'+k+'"'+(String(v)===k?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
+    const onoff=[['true','On'],['false','Off']];
+    B.innerHTML=sel('sPre','Quality preset',[['low','Low (Mobile)'],['medium','Medium'],['high','High (Laptop)']],settings.preset)+
+      sel('sSh','Real-time shadows',onoff,settings.shadows)+sel('sLt','Floodlights and panel glow',onoff,settings.lights)+
+      sel('sDpr','Resolution scale (DPR)',[['0.75','0.75x'],['1','1.0x'],['1.5','1.5x'],['2','2.0x']],settings.dpr)+
+      sel('sFog','Deck fog',onoff,settings.fog)+sel('sCtl','Controls mode',[['auto','Auto'],['desktop','Desktop'],['touch','Touch']],settings.controls);
+    const on=(id,fn)=>$(id).onchange=e=>{ fn(e.target.value); applyGraphics(); updateTouchUI(); updateHint(); renderPhone(); };
+    on('sPre',v=>{ settings.preset=v; Object.assign(settings,PRESETS[v]); });
+    on('sSh',v=>settings.shadows=v==='true'); on('sLt',v=>settings.lights=v==='true'); on('sDpr',v=>settings.dpr=+v);
+    on('sFog',v=>settings.fog=v==='true'); on('sCtl',v=>{ settings.controls=v; wantLock=false; });
+  }
+}
+
+/* ============================================================
+   DEBRIEF
+   ============================================================ */
+let ended=false;
+function showDebrief(){
+  if(ended||!audit) return; ended=true; wantLock=false;
+  $('phone').classList.add('hide'); wantLock=false;
+  const act=HAZARDS.filter(h=>audit.active.has(h.id)), found=act.filter(h=>audit.findings[h.id]&&audit.findings[h.id].flagged), right=found.filter(h=>audit.findings[h.id].correct);
+  const missed=act.filter(h=>!found.includes(h)), wrong=found.filter(h=>!right.includes(h)), fps=HAZARDS.filter(h=>!audit.active.has(h.id)&&audit.findings[h.id]&&audit.findings[h.id].flagged);
+  const comp=Math.max(0,Math.round((found.length*0.6+right.length*0.4)/act.length*100-audit.falsePos*5));
+  const s7=audit.s7total?Math.round(audit.s7right/audit.s7total*100)+'%':'not attempted';
+  const rows=LEVELS.map((L,i)=>{ const a=act.filter(h=>h.level===i), f=a.filter(h=>found.includes(h)); const ws=WORKERS.map((w,k)=>[w,k]).filter(([w])=>w.level===i);
+    return '<tr><td>'+L.name+'</td><td>'+f.length+'/'+a.length+'</td><td>'+a.filter(h=>right.includes(h)).length+'</td><td>'+(a.length-f.length)+'</td><td>'+fps.filter(h=>h.level===i).length+'</td><td>'+ws.filter(([,k])=>audit.step7[k]&&audit.step7[k].passed).length+'/'+ws.length+'</td></tr>'; }).join('');
+  const list=(hs,empty)=>hs.map(h=>'<div class="note"><b>'+h.title+'</b> <span class="sub">'+LEVELS[h.level].name+' · '+h.cat+'</span><br>'+h.bad+'<br><span class="good">Action: '+h.actions[0]+'</span></div>').join('')||'<p class="sub">'+empty+'</p>';
+  openModal('<h1>Audit debrief</h1><div class="sub">'+audit.id+' · time '+fmt(audit.time)+' · score '+audit.score+'</div>'+
+    '<div class="row"><div><div class="big">'+comp+'%</div>SHENA compliance score</div><div style="margin-left:24px"><div class="big">'+s7+'</div>Step 7 verification accuracy</div></div>'+
+    '<h3>Breakdown by level</h3><table><tr><th>Level</th><th>Found</th><th>Right action</th><th>Missed</th><th>False +</th><th>Step 7</th></tr>'+rows+'</table>'+
+    '<h3>Missed hazards</h3>'+list(missed,'None missed.')+
+    '<h3>Found, but wrong corrective action</h3>'+list(wrong,'None.')+
+    '<h3>False positives</h3>'+(fps.map(h=>'<div class="note">'+h.title+' ('+LEVELS[h.level].name+'): '+h.good+'</div>').join('')||'<p class="sub">None.</p>')+
+    '<h3>Photo evidence</h3>'+(audit.photos.length?photoHTML():'<p class="sub">No photos captured.</p>')+
+    '<h3>Auditor notes and feedback</h3>'+notesHTML(false)+
+    '<p class="sub" style="margin-top:12px">Training simulation on a fictional platform, not affiliated with or endorsed by SHENA. Hazard scenarios and regulatory mappings are indicative and must be cross-checked against current official SHENA and operator procedures.</p>'+
+    '<div class="row"><button class="pri" id="mNew">New Randomized Audit</button></div>');
+  updateTouchUI();
+  $('mNew').onclick=()=>startAudit(randomSeed());
+}
+let endArm=0;
+$('endBtn').onclick=()=>{ $('endBtn').blur(); if(uiOpen()) return; if(performance.now()-endArm<3000){ pauseInput(); showDebrief(); } else { endArm=performance.now(); toast('Press "End audit" again to finish and see the debrief.'); } };
+
+/* ============================================================
+   START AND MAIN LOOP
+   ============================================================ */
+function randomSeed(){ return (window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint32Array(1))[0]:(Math.random()*4294967296)>>>0; }
+function startAudit(seed){
+  audit=makeAudit(seed); HAZARDS.forEach(h=>delete h._order);
+  ended=false; torchOn=false; torch.intensity=0; noteDraft=''; noteTag='';
+  level=0; pos.x=SPAWN[0][0][0]; pos.z=SPAWN[0][0][1]; yaw=SPAWN[0][1]; pitch=-0.12;
+  buildWorld();
+  running=true; $('modal').classList.add('hide'); $('hud').classList.remove('hide');
+  renderHUD(); updateTouchUI(); updateHint();
+}
+let last=performance.now(), frame=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(now-last)/1000); last=now; const t=now/1000; frame++;
+  if(!world) return;
+  if(running&&!ended&&!paused){ const before=Math.floor(audit.time); audit.time+=dt; if(Math.floor(audit.time)!==before){ const c=$('clock'); if(c) c.textContent=fmt(audit.time); } }
+  if(!uiOpen()) move(dt);
+  camera.position.set(pos.x,LEVELS[level].y+1.65,pos.z); camera.rotation.set(pitch,yaw,0); camera.updateMatrixWorld();
+  /* snap the shadow box to whole texels so edges do not shimmer while walking */
+  const step=(sun.shadow.camera.right*2)/sun.shadow.mapSize.width, sx=Math.round(pos.x/step)*step, sz=Math.round(pos.z/step)*step;
+  sun.position.set(sx,LEVELS[level].y,sz).addScaledVector(SUN_DIR,45); sun.target.position.set(sx,LEVELS[level].y,sz);
+  if(uiOpen()) return; /* keep the last frame behind menus to save battery */
+  animators.forEach(f=>f(t));
+  oceanUniforms.uTime.value=t%3600;
+  if(frame%30===0) applyLevelLights();
+  points.forEach(l=>{ const s=l.userData.spec; if(s&&s.beacon){ const k=0.25+0.75*Math.pow(Math.max(0,Math.sin(t*4)),2); l.intensity=settings.lights?s.i*k:0; s.mat.emissiveIntensity=settings.lights?0.2+2*k:0.12; } });
+  npcs.forEach(n=>{ const dx=pos.x-n.g.position.x, dz=pos.z-n.g.position.z; if(n.def.level===level&&dx*dx+dz*dz<36) n.g.rotation.y=Math.atan2(dx,dz); const b=Math.sin(t*1.6+n.phase); n.up.scale.y=1+b*0.006; n.up.rotation.z=Math.sin(t*0.55+n.phase)*0.012; n.hd.rotation.y=Math.sin(t*0.4+n.phase*2)*0.16; n.hd.rotation.x=Math.sin(t*0.9+n.phase)*0.025; });
+  if(frame%4===0){ focus=findFocus(); const p=$('prompt');
+    if(focus){ const u=focus.userData; p.textContent=(touchMode()?'Tap INTERACT: ':'E: ')+(u.type==='npc'?'Step 7 check with '+u.title:u.type==='stair'?u.title:'Inspect '+u.title); p.classList.remove('hide'); }
+    else p.classList.add('hide');
+    const b=$('tUse'), kind=focus?focus.userData.type:null; b.classList.toggle('hot',!!focus);
+    const label=kind==='npc'?'TALK':kind==='stair'?'STAIRS':kind==='hazard'?'INSPECT':'INTERACT'; if(b.textContent!==label) b.textContent=label;
+    $('cross').classList.toggle('hot',!!focus); }
+  renderer.render(scene,camera);
+}
+function intro(){
+  openModal('<h1>Offshore Safety Audit · Brunei Darussalam</h1><p>You are the safety auditor on a fictional offshore platform. Inspect the <b>Boat Landing</b>, <b>Cellar Deck</b> and <b>Main Deck</b>.</p>'+
+    '<h3>Your job</h3><p>Inspect items and decide: pick a corrective action, or record them as compliant. Not everything is a hazard. Talk to all six workers for Assist &amp; Assure Step 7. Use the EX phone for photos and notes, then press End audit.</p>'+
+    '<h3>Assist &amp; Assure Step 7 Safe Work Process</h3><p>A disciplined, structured approach to safety conversations across preparation and planning, job execution and post-task reflection, with consistent verification during any job.</p>'+STEP_STRIP+'<p class="sub">A No-Go sends the job back to Step 1 (Plan). After the work is done, hold an After Action Review for learnings, improvements and changes.</p>'+SLOGAN+
+    '<h3>Controls</h3><p>'+(isTouch?'Left thumb to move, drag the right side to look, INSPECT / TALK to interact. Pause for sensitivity.':'WASD or arrows to move, mouse or drag to look, E or click to inspect, F headlamp, P phone.')+'</p>'+
+    '<h3>Replay a seed (optional)</h3><input type="text" id="seedIn" placeholder="BN-XXXXXXX" maxlength="10">'+
+    '<p class="sub" style="margin-top:10px">Training simulation, not affiliated with or endorsed by SHENA. Cross-check hazard scenarios and regulatory mappings against current official SHENA and operator procedures.</p>'+
+    '<div class="row"><button class="pri" id="mStart">Start audit</button></div>');
+  $('mStart').onclick=()=>{ const v=$('seedIn').value.trim().toUpperCase().replace(/^BN-/,''); const n=/^[0-9A-Z]{1,7}$/.test(v)?parseInt(v,36)>>>0:randomSeed(); startAudit(n); lockPointer(); };
+}
+makeSkyOcean();
+intro();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
